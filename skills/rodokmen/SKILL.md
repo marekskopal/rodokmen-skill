@@ -199,6 +199,8 @@ Podrobně `reference/pribehy.md`. Tohle rodina na webu čte nejradši – nenech
   `python3 -I tools/napady.py` (svatby krátce před porodem, rod v jednom domě, dlouhověkost, epidemie…), ověř a napiš.
 - **„Příběh <hlavního rodu>“**: jakmile má hlavní rod ~5 doložených generací, nabídni ho. Koncept napiš **do chatu**
   ke schválení, pak `data/pribeh.md` a ve `web.json` menu, tlačítko a úvod.
+- **Příběhy dalších rodů** (`data/pribehy/<adresa rodu>.md`): nabídni, když má jiný rod dost materiálu – stejný postup.
+- Všechny ručně psané texty (LINES, zajímavosti, příběhy) piš **z pohledu výchozí osoby č. 1** (kořen rodu = pradědeček).
 
 ## Fáze 4 – Web
 Podrobně `reference/web.md`. Ve zkratce:
@@ -244,7 +246,7 @@ připomeň uživateli, že je může poslat správci skillu:
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
-`zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
+`zajimavosti.md`, `pribeh.md`, `pribehy/*.md` (příběhy dalších rodů), `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.
 

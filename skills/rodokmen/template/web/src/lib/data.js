@@ -5,6 +5,8 @@ export const { people, families, lines, stats, issues, hypotheses, docs, config 
 /** Počet rodů slovem pro nadpisy („Osm rodů“). */
 export const linesTitle = (n) => (['Žádný rod', 'Jeden rod', 'Dva rody', 'Tři rody', 'Čtyři rody', 'Pět rodů', 'Šest rodů', 'Sedm rodů', 'Osm rodů'][n] ?? `${n} rodů`);
 export const root = people[site.root];
+/** Příběhy dalších rodů (data/pribehy/<rod>.md) – {slug, line, title, lead}; hlavní příběh je config.maPribeh. */
+export const stories = site.stories ?? [];
 export const records = Object.fromEntries(site.records.map((r) => [r.key, r]));
 export const recordList = site.records;
 export const byK = Object.fromEntries([
@@ -18,6 +20,7 @@ export const href = {
   family: (id) => `/rodina/${id}/`,
   line: (slug) => `/rod/${slug}/`,
   record: (key) => `/zdroj/${key}/`,
+  story: (slug) => `/pribehy/${slug}/`,
 };
 
 /** Sortable number from dates like "12. 5. 1811", "3/1867", "12/1790", "1797". */

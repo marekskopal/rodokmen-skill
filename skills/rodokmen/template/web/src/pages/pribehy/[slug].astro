@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { stories, lines, config, href } from '../../lib/data.js';
+
+// příběhy dalších rodů – web/src/generated/pribehy/<rod>.md vyrábí tools/export_web.py z data/pribehy/<rod>.md
+const files = import.meta.glob('../../generated/pribehy/*.md', { eager: true });
+export function getStaticPaths() {
+  const files = import.meta.glob('../../generated/pribehy/*.md', { eager: true });
+  return stories.filter((s) => files[`../../generated/pribehy/${s.slug}.md`]).map((s) => ({ params: { slug: s.slug } }));
+}
+const story = stories.find((s) => s.slug === Astro.params.slug);
+const { Content } = files[`../../generated/pribehy/${story.slug}.md`];
+const line = lines[story.slug];
+const others = stories.filter((s) => s.slug !== story.slug);
+---
+<Base title={story.title}>
+  <p class="crumbs">{line && <><a href={href.line(line.slug)}>rod {line.name}</a> · </>}<a href="/pribehy/">{config.maPribeh ? 'hlavní příběh' : 'všechny příběhy'}</a></p>
+  <h1>{story.title}</h1>
+  {story.lead && <p class="lead">{story.lead}</p>}
+  <div class="prose"><Content /></div>
+
+  {others.length > 0 && (
+    <div class="next-step">
+      <p><strong>Další příběhy:</strong> {others.map((s, i) => <>{i > 0 && ' · '}<a href={href.story(s.slug)}>{s.title}</a></>)}</p>
+    </div>
+  )}
+</Base>

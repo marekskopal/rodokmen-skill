@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
-import { lines, people, hypotheses, href, genName, statusClass, lineByK } from '../../lib/data.js';
+import { lines, people, hypotheses, href, genName, statusClass, lineByK, stories, config } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(lines).map((slug) => ({ params: { slug } }));
@@ -11,11 +11,14 @@ const l = lines[Astro.params.slug];
 const members = l.people.map((s) => ({ ...people[s], gen: l.gens[s] }));
 const gens = [...new Set(members.map((p) => p.gen))].sort((a, b) => a - b);
 const partnerLine = lineByK[l.k ^ 1];
+const story = stories.find((s) => s.slug === l.slug)
+  ?? (config.maPribeh && (config.pribeh?.rod ?? 8) === l.k ? { slug: null, title: config.pribeh?.menu || 'Příběh rodu' } : null);
 ---
 <Base title={`Rod ${l.name}`}>
   <p class="crumbs"><a href="/rody/">Rody</a></p>
   <h1><span style={`display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${l.color};margin-right:.3em`}></span>{l.name}</h1>
   <p class="lead">{l.desc}</p>
+  {story && <p><a class="btn" href={story.slug ? href.story(story.slug) : '/pribehy/'}>Přečíst: {story.title} →</a></p>}
   <p>Rod začíná u <PersonLink slug={l.root} /> ({people[l.root].rel}).
     {partnerLine && people[l.root].spouse && (
       <>{people[l.root].sex === 'M' ? ' Jeho manželka ' : ' Její manžel '}<PersonLink slug={people[l.root].spouse} /> je výchozí osobou

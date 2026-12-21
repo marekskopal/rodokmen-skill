@@ -71,4 +71,19 @@ jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i k
   rodina používá, a drž ji v celém textu.
 - Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
 - Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
-- Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+- Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`), v zajímavostech a ve vlastním
+  příběhu (níže).
+- **Z pohledu výchozí osoby (č. 1):** „pradědeček“ je pradědeček osoby 1, ne toho, kdo rodokmen vede (kořen rodu =
+  pradědeček/prababička). `export_web.py` a `kontrola.py` nesoulad jména a příbuzenského slova hlásí.
+
+## Příběhy dalších rodů
+Když má i jiný rod dost materiálu (typicky 4–5 doložených generací nebo silné rodinné vyprávění), nabídni jeho příběh.
+Postup a tvar jsou stejné jako u hlavního příběhu (koncept do chatu, schválení, pak uložit), jen kratší (300–800 slov).
+- Soubor `data/pribehy/<adresa rodu>.md`, adresa (slug) rodu je ve `web/src/data/site.json` → `lines`
+  (např. `data/pribehy/kucerovi.md` pro `/rod/kucerovi/`). Stejný frontmatter `title` + `lead`; název podle obsahu
+  („Mlýn ve Slatiňanech“) nebo „Příběh Kučerových“.
+- Web je ukáže na `/pribehy/<rod>/`, vypíše je pod hlavním příběhem, na úvodu a na stránce rodu. Soubor, jehož název
+  není adresa rodu, nebo příběh hlavního rodu (ten patří do `data/pribeh.md`), export přeskočí s upozorněním.
+- Export hlídá nefunkční odkazy `/osoba/…/` a slova příbuzenství. Po doplnění roku narození se adresa osoby změní
+  (`jan-novak` → `jan-novak-1798`) – oprav odkazy ve všech příbězích.
+- Formát je stejný, jaký čte rodokmen-web (`rodokmen-sync` posílá `data/pribehy/*.md` sám).

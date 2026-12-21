@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { stats, lines, href, config, linesTitle } from '../lib/data.js';
+import { stats, lines, href, config, linesTitle, stories } from '../lib/data.js';
 import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
 import site from '../data/site.json';
@@ -33,6 +33,10 @@ const cards = config.zajimavosti_na_uvodu ?? [];
         <a class="btn" href="/pribehy/">{config.pribeh?.tlacitko || 'Přečíst příběh'} →</a>
       </div>
     </section>
+  )}
+
+  {stories.length > 0 && (
+    <p class="small">{config.maPribeh ? 'Příběhy dalších rodů' : 'Příběhy rodů'}: {stories.map((s, i) => <>{i > 0 && ' · '}<a href={href.story(s.slug)}>{s.title}</a></>)}</p>
   )}
 
   <div class="stats">

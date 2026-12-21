@@ -70,6 +70,20 @@ def strip_comments(md):
     return re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)
 
 
+def front_matter(md):
+    """Jednoduché „klíč: hodnota“ z úvodního bloku --- … --- (title, lead) – bez knihovny YAML."""
+    m = re.match(r"\ufeff?---\s*\n(.*?)\n---\s*(?:\n|$)", md, re.S)
+    out = {}
+    for line in (m.group(1).splitlines() if m else []):
+        kv = re.match(r"(\w+):\s*(.*)$", line)
+        if kv:
+            v = kv.group(2).strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+                v = v[1:-1].replace("''", "'") if v[0] == "'" else v[1:-1]
+            out[kv.group(1)] = v
+    return out
+
+
 def slugify(text):
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
@@ -426,13 +440,35 @@ def main():
                   for h in ns["HYPOTEZY"] if isinstance(h, dict)]   # jiný zápis hlásí kontrola.py
 
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
+    # příběhy dalších rodů: data/pribehy/<adresa rodu>.md (stejný formát jako pribeh.md)
+    story_cfg = cfg.get("pribeh") if isinstance(cfg.get("pribeh"), dict) else {}
+    main_line = next((l["slug"] for l in lines.values() if l["k"] == story_cfg.get("rod", 8)), None) if has_story else None
+    stories, story_texts = [], {}
+    sdir = os.path.join(DATA, "pribehy")
+    for fn in sorted(os.listdir(sdir)) if os.path.isdir(sdir) else []:
+        if not fn.endswith(".md") or fn.startswith("."):
+            continue
+        ls = fn[:-3]
+        if ls not in lines:
+            print(f"POZOR: data/pribehy/{fn} – název souboru musí být adresa rodu "
+                  f"({', '.join(f'{x}.md' for x in sorted(lines)) or 'zatím žádný rod v LINES'}); příběh vynechávám")
+            continue
+        if ls == main_line:
+            print(f"POZOR: data/pribehy/{fn} – rod {lines[ls]['name']} má hlavní příběh data/pribeh.md; tento vynechávám")
+            continue
+        text = strip_comments(open(os.path.join(sdir, fn), encoding="utf-8-sig").read())
+        fm = front_matter(text)
+        stories.append(dict(slug=ls, line=lines[ls]["k"], title=fm.get("title") or f"Příběh rodu {lines[ls]['name']}",
+                            lead=fm.get("lead", "")))
+        story_texts[ls] = text
+        check_relation_words(text, P, f"pribehy/{fn}")
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
     public_cfg["maPribeh"] = has_story
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
-                stats=stats, hypotheses=hypotheses,
+                stats=stats, hypotheses=hypotheses, stories=stories,
                 docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
@@ -448,6 +484,14 @@ def main():
     if has_story:
         check_relation_words(strip_comments(open(story, encoding="utf-8-sig").read()), P, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+
+    story_dir = os.path.join(gen_dir, "pribehy")
+    os.makedirs(story_dir, exist_ok=True)
+    for fn in os.listdir(story_dir):   # smazaný příběh nesmí zůstat na webu
+        if fn.endswith(".md") and fn[:-3] not in story_texts:
+            os.remove(os.path.join(story_dir, fn))
+    for ls, text in story_texts.items():
+        write(os.path.join(story_dir, ls + ".md"), text)
 
     hrefs = os.path.join(gen_dir, "fan_hrefs.json")
     json.dump({k: f"/osoba/{s}/" for k, s in slugs.items()}, open(hrefs, "w", encoding="utf-8", newline="\n"))
@@ -483,12 +527,14 @@ def main():
                 continue
             shutil.copy2(src, dst)
             copied += 1
-    print(f"{len(people)} osob, {len(families)} rodin, {len(records)} zápisů, {len(lines)} rodů, {len(places)} míst; "
+    print(f"{len(people)} osob, {len(families)} rodin, {len(records)} zápisů, {len(lines)} rodů, {len(places)} míst"
+          f"{f', příběhy dalších rodů: {len(stories)}' if stories else ''}; "
           f"zkopírováno {copied} obrázků; přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
 
     # odkazy v textech, které nikam nevedou (adresa osoby se změní třeba doplněním roku narození: jan-novak → jan-novak-1798)
     targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families)
     texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
+    texts.update({f"pribehy/{ls}.md": t for ls, t in story_texts.items()})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
