@@ -11,6 +11,13 @@ Vznikl při skutečném hledání předků jedné rodiny.
 
 **Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
 
+> **Toto je fork** [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) od Marka Skopala.
+> Sleduje originál a přidává úpravy z vlastního rodokmenu (příběhy všech rodů, kontrola příbuzenských slov,
+> sourozenci na webu a další – viz [CHANGELOG.md](CHANGELOG.md), verze `X.Y.Z-ms.N`). Obecně užitečné změny
+> posílám i do originálu. Instalace z forku: `/plugin marketplace add marekskopal/rodokmen-skill` a
+> `/plugin install rodokmen@rodokmen-skill` (jméno marketplace je stejné jako u originálu – ten předtím odeberte:
+> `claude plugin marketplace remove rodokmen-skill`).
+
 **Aktuální verze: 0.12.3 (vydána 9. 12. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Instalace](#instalace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).

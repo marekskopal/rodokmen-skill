@@ -72,7 +72,7 @@ try:
     check("GitHub novější, plugin: řekne verzi a poradí claude plugin update", "0.9.0" in out and "plugin update" in out and "NOVA_VERZE_SKILLU" in out, out)
     kod, out = verze(falesny_skill("0.8.2"), projekt("0.8.2"))
     check("GitHub novější, ručně nakopírovaný skill: neradí claude plugin, ale novou složku z GitHubu",
-          "NOVA_VERZE_SKILLU" in out and "claude plugin" not in out and "github.com/sarsonj/rodokmen-skill" in out, out)
+          "NOVA_VERZE_SKILLU" in out and "claude plugin" not in out and "github.com/marekskopal/rodokmen-skill" in out, out)
     check("GitHub novější: projekt z GitHubu neaktualizuje (žádný git clone)", "clone" not in out, out)
     check("mezipaměť zapsaná", os.path.exists(os.path.join(cache, "rodokmen_verze.json")), os.listdir(tmp))
 
@@ -114,6 +114,14 @@ try:
     # 7) vše stejné
     kod, out = verze(falesny_skill("0.9.0"), projekt("0.9.0"))
     check("vše aktuální", "AKTUALNI" in out and "NOVA_VERZE" not in out, out)
+
+    # 7b) verze forku (-ms.N): novější než stejná verze bez suffixu, starší než další verze upstreamu
+    kod, out = verze(falesny_skill("0.9.0-ms.1"), projekt("0.9.0"))
+    check("fork: 0.9.0-ms.1 je novější než projekt 0.9.0", "AKTUALIZUJ_PROJEKT" in out, out)
+    kod, out = verze(falesny_skill("0.9.0-ms.2"), projekt("0.9.0-ms.2"))
+    check("fork: stejná verze -ms.2 = aktuální", "AKTUALNI" in out, out)
+    kod, out = verze(falesny_skill("0.9.0-ms.2"), projekt("0.9.1"))
+    check("fork: projekt 0.9.1 je novější než skill 0.9.0-ms.2", "PROJEKT_NOVEJSI" in out, out)
 
     # 8) projekt bez .skill_verze (starší než 0.4) = aktualizovat
     p = os.path.join(tmp, "projekt_bez")
