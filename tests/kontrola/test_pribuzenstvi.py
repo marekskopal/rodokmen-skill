@@ -57,8 +57,10 @@ check("jen křestní jméno (babička jiné osoby z textu) se nehlásí", "pří
 out = kontrola({"zajimavosti.md": "<!-- dědeček Jan Novák -->\nNic."})
 check("komentáře se nekontrolují", "příbuzenské slovo" not in out, out)
 
-out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sestra")])
-check("SIDE: neznámé rel = chyba", "rel musí být" in out, out)
+out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="nevlastní sestra")])
+check("SIDE: rel „sestra“ bez „sourozenec“ = upozornění, ne chyba", "slovem „sourozenec“" in out and "CHYBA" not in out, out)
+out = kontrola({}, side=[dict(k=4, n="Eva Malá (1961)", t="", r=[], rel="manželka (1. manželství)")])
+check("SIDE: volný vztah (manželka) bez hlášení o rel", "rel" not in out.replace("kontrola", ""), out)
 out = kontrola({}, side=[dict(k=4, n="Sourozenci Josefa", t="Marie, Karel", r=[])])
 check("SIDE: souhrnná položka „Sourozenci …“ = upozornění", "souhrnná položka" in out, out)
 out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sourozenec", y="asi 1962")])

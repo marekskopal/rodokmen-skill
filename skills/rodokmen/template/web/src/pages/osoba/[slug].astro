@@ -22,7 +22,7 @@ const siblings = siblingsOf(p);
 const kids = p.children.flatMap((c) => [{ slug: c, y: yearOf(people[c]?.y) },
   ...siblingsOf(people[c]).map((s) => ({ name: s.name, rel: s.rel, unsure: s.unsure, y: yearOf(s.y) }))])
   .sort((a, b) => a.y - b.y);
-const sibLabel = (s) => `${s.name}${s.rel === 'nevlastní sourozenec' ? ' (nevlastní)' : ''}${s.unsure ? ' (?)' : ''}`;
+const sibLabel = (s) => `${s.name}${(s.rel || '').includes('nevlastní') ? ' (nevlastní)' : ''}${s.unsure || (s.rel || '').includes('?') ? ' (?)' : ''}`;
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
   <div class="crumbs">
@@ -76,7 +76,7 @@ const sibLabel = (s) => `${s.name}${s.rel === 'nevlastní sourozenec' ? ' (nevla
       <h2>Příbuzní mimo přímou linii</h2>
       <div class="grid2">
         {p.side.map((s) => (
-          <div class="card">{s.img && <a href={`/img/${s.img}.jpg`} target="_blank" rel="noopener"><img class="side-photo" src={`/img/${s.img}.jpg`} alt={s.name} loading="lazy" /></a>}<h3>{s.name}</h3><p class="small">{s.text}</p>
+          <div class="card">{s.img && <a href={`/img/${s.img}.jpg`} target="_blank" rel="noopener"><img class="side-photo" src={`/img/${s.img}.jpg`} alt={s.name} loading="lazy" /></a>}<h3>{s.name}</h3>{s.rel && <p class="small muted">{s.rel}</p>}<p class="small">{s.text}</p>
             {s.records.length > 0 && <p class="small">Zápisy: {s.records.filter((r) => records[r]).map((r, i) => <>{i > 0 && ' · '}<a href={href.record(r)}>{records[r].date}</a></>)}</p>}
           </div>
         ))}

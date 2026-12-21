@@ -47,7 +47,8 @@ P = {
   `fam` od rodiny (i strom, který si rodina vede sama, např. GEDCOM z jejího MyHeritage), `mh` cizí strom z internetu, `unk`.
 - `LINES = {8: ("Novákové", "Kováři z Holic…"), …}` – jen čísla 8–15; název rodu = příjmení v množném čísle. Popis (i všechny další ručně psané texty – zajímavosti, příběhy) piš **z pohledu výchozí osoby č. 1**: kořen rodu je její pradědeček/prababička, ne „dědeček“ toho, kdo rodokmen vede. Export a kontrola nesoulad hlásí. Vyplň hned, jak znáš pradědečka nebo prababičku – bez LINES web neukáže rody a nepřijde rada k příběhu.
 - `SIDE` – sourozenci a další příbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče],
-  rel="sourozenec", y=1865)`. `rel` = `"sourozenec"` nebo `"nevlastní sourozenec"` (jiný příbuzný: vynech), `y` = rok
+  rel="sourozenec", y=1865)`. `rel` = vztah k předkovi: `"sourozenec"`, `"nevlastní sourozenec"` (web je řadí mezi sourozence – každé `rel` se slovem
+  „sourozenec“), jinak volně („manželka (1. manželství)“, „otčím“; web ho ukáže u karty), `y` = rok
   narození (řazení), `nejisty=True`, když příbuznost není jistá. Sourozence web ukáže v kartě osoby v řádku
   „Sourozenci“ a u rodičů mezi dětmi. Každý sourozenec je vlastní položka – souhrn „Sourozenci: Jan, Marie…“ web
   nezařadí (kontrola na něj upozorní).

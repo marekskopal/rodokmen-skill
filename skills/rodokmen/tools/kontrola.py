@@ -75,8 +75,10 @@ def main():
                 err.append(f"boční příbuzný '{s.get('n')}' cituje neexistující zápis '{r}'")
         if not (s.get("t") or "").strip():
             warn.append(f"boční příbuzný '{s.get('n')}' nemá text (t) – na webu bude jen jméno")
-        if s.get("rel", "") not in ("", "sourozenec", "nevlastní sourozenec"):
-            err.append(f"boční příbuzný '{s.get('n')}': rel musí být „sourozenec“, „nevlastní sourozenec“ nebo chybět")
+        rel = str(s.get("rel", ""))
+        if re.search(r"\b(bratr|sestra)\b", rel) and "sourozenec" not in rel:
+            warn.append(f"boční příbuzný '{s.get('n')}': rel „{rel}“ – web řadí mezi sourozence jen rel se slovem "
+                        f"„sourozenec“ (např. „nevlastní sourozenec“); pohlaví je poznat ze jména")
         if s.get("y") and not re.fullmatch(r"\d{4}", str(s["y"]).strip()):
             warn.append(f"boční příbuzný '{s.get('n')}': y má být rok narození (např. 1865) – podle něj se řadí sourozenci")
         if re.match(r"(?i)(nevlastní\s+)?sourozenci\b|děti\b", s.get("n", "")):
