@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.6 – 21. 12. 2026
+
+**Opravy**
+- `y` u `SIDE` může být i rozpětí života („asi 1865 – 1920“) – sourozenci se řadí podle prvního roku; `kontrola.py`
+  upozorní jen na `y` bez roku.
+
 ## 0.12.3-ms.5 – 21. 12. 2026
 
 **Opravy**
