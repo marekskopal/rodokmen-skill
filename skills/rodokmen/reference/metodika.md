@@ -104,7 +104,8 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Nalezenec:** záznamy nalezince → fara kojné. Spojuje číslo nalezince.
 - **Zápis 20. století ještě neveřejný:** matriční úřad (ČR: zápisy starší lhůty kdokoli, mladší rodina; SK: jen
   rodina), Standesamt (DE, AT),
-  kartotéka HOK (sudetští Němci), policejní přihlášky. Do `archivni_dotazy.md`.
+  kartotéka HOK (sudetští Němci), policejní přihlášky. Do `archivni_dotazy.md`. Mezitím vodítko z hřbitova:
+  `hroby.py` (pasport s daty narození a úmrtí a spolupohřbenými), padlí `valecne_hroby.py` (`portaly.md` → Hroby).
 - **Sudetoněmecká rodina po 1945:** Heimatortskartei (HOK) → spisy Lastenausgleich → obecní seznamy obyvatel a
   pohřešovaných (vše Bundesarchiv Bayreuth, níže). Spojuje bydliště k 1. 9. 1939.
 - **Změna jména, jazykové tvary:** všechny tvary osoby i místa (výše).

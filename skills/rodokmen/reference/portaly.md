@@ -535,6 +535,21 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   (bez `srsName` vrací „Bad srid“; diakritiku v `cql_filter` posílej zakódovanou). Výstup: zesnulý, data úmrtí
   a narození (jen u novějších pohřbů), hřbitov, skupina a hrob. Skupiny Ústředního hřbitova mají předponu „H“
   (rodina řekne „38“, evidence „H38“). Evidence není úplná.
+- **Hřbitovní pasporty GisOnline** (stovky menších obcí, hlavně Morava a Vysočina): `python3 -I tools/hroby.py najdi
+  "Obec"` zkusí adresy odvozené z názvu obce (`app.gisonline.cz/<alias>`) a podle RÚIAN vypíše, ve které obci a okrese
+  projekt leží – **ber ho, jen když obec i okres sedí** (stejnojmenné obce). Když nic, na webu obce hledej „mapa
+  hřbitova“ / „hrobová místa“ a alias z adresy dej do `--alias`. `hroby.py stahni <projekt>` uloží celý hřbitov do
+  `pracovni/hroby/<projekt>.json` (jeden dotaz na vrstvu, ne na hrob), `hroby.py hledej Příjmení […]` projde všechny
+  stažené hřbitovy (i ženský tvar) a u každého hrobu vypíše i spolupohřbené – manželé, rodiče a děti, rodné
+  příjmení manželky. Je to **vodítko** (`st="prob"`, zdroj „J“): data ověř matrikou, parte nebo u rodiny. Fotky
+  náhrobků jen odkazem; zemřelé za posledních ~50 let na web jen se souhlasem rodiny (`soukromi.md`).
+- **Válečné hroby a pomníky padlých** (Centrální evidence válečných hrobů MO): `python3 -I tools/valecne_hroby.py obec
+  "Obec" [--orp ORP]` vypíše pomníky, desky a hroby v obci se jmény (rok narození a úmrtí, příčina) – jen název obce,
+  ne části obce. `valecne_hroby.py padli Příjmení [Jméno] [--obec Obec]` hledá v Evidenci padlých 1. světové války
+  (~50 000 vojáků z kartoték VÚA): ročník, domovská obec a okres, útvar, datum a místo smrti a **pramen s odkazem
+  do Digitální studovny VÚA** (kartotéka, Verlustliste). Jména bývají německy (Wenzel, Johann; obec Rokosnitz) –
+  s `--obec` zkus i německý tvar. Shodu s předkem potvrď ročníkem a obcí; doplní to seznamy ztrát (`anno.py --ztraty`,
+  Noviny níže). Fotky z evidence jen odkazem, jména a údaje s citací ano.
 
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
@@ -560,8 +575,8 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   „Hromadko Wenzel, Inft., IR. Nr. 98, 4. Marschkomp., Rokosnitz, 1881, Schuß …“. Pořadí je „Příjmení Jméno“, německy
   (Wenzel, Johann) a zkus i bez háčků; shodu potvrď obcí a ročníkem. Běžná příjmení mají tisíce výskytů – hledej
   vzácným příjmením nebo domovskou obcí v německém tvaru. Krajské noviny otiskovaly seznamy padlých okresu.
-  Padlí na frontě v domovské matrice zemřelých často nejsou. Kartotéka padlých VÚA je jen v Digitální badatelně MO
-  po registraci (stará databáze VÚA už neexistuje).
+  Padlí na frontě v domovské matrice zemřelých často nejsou. Evidence padlých MO s odkazy na kartotéku VÚA:
+  `valecne_hroby.py padli` (Hroby a hřbitovy výše); celou kartotéku jen v Digitální badatelně MO po registraci.
 - **Rizika:** jména se opakují a fulltext šumí („Winter“ = i zima, „Novák“ = nový obyvatel). Ztotožni jen při shodě víc údajů (bydliště,
   funkce navazující na matriku, časová posloupnost). Zdroj je „J“ (jiný pramen) – vodítko a příběh, ne náhrada matriky.
 - Výstřižky jsou skvělé na web: ulož do `dokumenty/noviny/`, přes `vyrez.py` a do `dokumenty.json`.
