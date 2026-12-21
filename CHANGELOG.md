@@ -6,6 +6,18 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.3 – 21. 12. 2026
+
+**Nové**
+- **GraphicsMagick místo ImageMagicku:** když je na počítači jen GraphicsMagick (`gm`), nástroje použijí náhradu
+  `tools/magick_gm.py` (výřezy, `--kontrast`, rámečky, skládání dlaždic, mapa knihy s popisky). ImageMagick
+  instalovat není nutné.
+- `zapis.py smaz <soubor> <klíč>` smaže položku z dat se zachováním formátu; u zápisu `--vse` i přepis a zvýraznění
+  a vypíše odkazy v `osoby.py` a výřezy ke `git rm`.
+- `rozbal.py` rozbalí ZIP od rodiny s českými názvy z Windows (CP852), na kterém `unzip` na macOS padá.
+- `kramerius.py` hledá i v Moravské zemské knihovně (`--knihovna mzk`, adresáře Brna) a v České digitální knihovně
+  (`--knihovna cdk`), v jednom díle (`--v-dile`), jen ve veřejných dílech (`--verejne`) a vypíše OCR stránky (`ocr`).
+
 ## 0.12.3-ms.2 – 21. 12. 2026
 
 **Návody**
