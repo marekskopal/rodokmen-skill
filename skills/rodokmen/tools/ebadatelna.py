@@ -276,7 +276,7 @@ def radek_matriky(mid, c):
 
 def magick():
     m = (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
-         or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
+         or (os.name != "nt" and shutil.which("convert")) or (os.name != "nt" and shutil.which("gm") and os.path.join(os.path.dirname(os.path.abspath(__file__)), "magick_gm.py")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
     if not m:
         raise Chyba("chybí ImageMagick (magick) – je potřeba na náhled, výřez a zjištění rozměrů.")
     return m

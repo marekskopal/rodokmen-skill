@@ -4,13 +4,15 @@ Z kořene repozitáře:
   python3 -I tests/vyrez/test_kontrast.py skills/rodokmen/tools
   (Windows: python -I -X utf8 …)
 Každý případ si postaví dočasný projekt s vymyšleným bledým snímkem (světle šedé písmo na šedém papíře),
-zkopíruje do něj nástroj a pustí ho. Nic nestahuje; potřebuje ImageMagick (magick).
+zkopíruje do něj nástroj a pustí ho. Nic nestahuje; potřebuje ImageMagick (magick), nebo GraphicsMagick (gm).
 """
 import glob, os, shutil, subprocess, sys, tempfile
 
 TOOLS = os.path.abspath(sys.argv[1])
 PY = [sys.executable, "-I", "-X", "utf8"]
-MAGICK = shutil.which("magick") or next(iter(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe")), None) or "convert"
+MAGICK = (shutil.which("magick") or next(iter(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe")), None)
+          or (os.name != "nt" and shutil.which("convert"))
+          or (shutil.which("gm") and os.path.join(TOOLS, "magick_gm.py")) or "magick")   # jen GraphicsMagick: náhrada ze skillu
 VYSLEDKY = []
 
 
@@ -21,16 +23,17 @@ def ma(nazev, ok, detail=""):
 
 def rozptyl(f):
     """Směrodatná odchylka jasu (0..1) – u vybledlého obrázku malá, po zvýšení kontrastu větší."""
-    out = subprocess.run([MAGICK, f, "-colorspace", "gray", "-format", "%[fx:standard_deviation]", "info:"],
-                         capture_output=True, text=True, check=True).stdout
-    return float(out)
+    px = subprocess.run([MAGICK, f, "-colorspace", "gray", "-depth", "8", "gray:-"], capture_output=True, check=True).stdout
+    n = len(px)
+    m = sum(px) / n
+    return (sum((b - m) ** 2 for b in px) / n) ** 0.5 / 255
 
 
 def projekt():
     tmp = tempfile.mkdtemp(prefix="vyrez_kontrast_")
     os.makedirs(os.path.join(tmp, "tools"))
-    for n in ("vyrez.py", "overit.py"):
-        shutil.copy(os.path.join(TOOLS, n), os.path.join(tmp, "tools", n))
+    for n in ("vyrez.py", "overit.py", "magick_gm.py"):
+        shutil.copy2(os.path.join(TOOLS, n), os.path.join(tmp, "tools", n))
     os.makedirs(os.path.join(tmp, "pracovni"))
     snimek = os.path.join(tmp, "pracovni", "bledy.jpg")
     # Bledý „zápis“: papír 85 % šedi, tahy písma 70 % – rozdíl jako u vybledlé matriky (bez fontů, jen čáry).

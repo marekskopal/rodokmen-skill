@@ -40,9 +40,9 @@ VEDLE = 6         # výřezů vedle sebe na jeden obrázek
 
 def magick():
     m = (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
-         or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
+         or (os.name != "nt" and shutil.which("convert")) or (os.name != "nt" and shutil.which("gm") and os.path.join(os.path.dirname(os.path.abspath(__file__)), "magick_gm.py")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
     if not m:
-        sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, "
+        sys.exit("Chybí ImageMagick (příkaz magick) i GraphicsMagick (gm). Nainstaluj ImageMagick (macOS: brew install imagemagick, "
                  "Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
     return m
 

@@ -437,6 +437,10 @@ def main():
     nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
     if not kolize(dst, os.path.join(dst, ".skill_verze")):   # SKILL.md podle něj nabídne aktualizaci; odkaz nahradí
         zapis(os.path.join(dst, ".skill_verze"), cti(os.path.join(SKILL, "VERZE")))
+    for name in ("magick_gm.py",):   # spouští se přímo (náhrada magick přes GraphicsMagick) – musí být spustitelný
+        f = os.path.join(dst, "tools", name)
+        if os.name != "nt" and os.path.isfile(f) and not os.path.islink(f):
+            os.chmod(f, os.stat(f).st_mode | 0o111)
     print("Projekt připraven:", dst)
     for k, popis in (("prepsano", "Přepsáno novou verzí (bez vlastních úprav)"),
                      ("zalohovano", "Přepsáno, původní verze je v " + os.path.join(zaloha, "puvodni")

@@ -172,7 +172,7 @@ def placeholder(p):
 
 
 def magick_bin():   # ImageMagick 7 (magick), jinak 6 (convert) – ten ale ne na Windows, tam je convert.exe jiný program
-    return shutil.which("magick") or (os.name != "nt" and shutil.which("convert")) or None
+    return shutil.which("magick") or (os.name != "nt" and shutil.which("convert")) or (os.name != "nt" and shutil.which("gm") and os.path.join(os.path.dirname(os.path.abspath(__file__)), "magick_gm.py")) or None
 
 
 def size(path):

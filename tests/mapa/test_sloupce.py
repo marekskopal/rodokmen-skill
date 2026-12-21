@@ -3,13 +3,15 @@
 Z kořene repozitáře:
   python3 -I tests/mapa/test_sloupce.py skills/rodokmen/tools
   (Windows: python -I -X utf8 …)
-Pracuje jen se soubory (`soubory`), nic nestahuje; potřebuje ImageMagick (magick).
+Pracuje jen se soubory (`soubory`), nic nestahuje; potřebuje ImageMagick (magick), nebo GraphicsMagick (gm).
 """
 import glob, os, shutil, subprocess, sys, tempfile
 
 TOOLS = os.path.abspath(sys.argv[1])
 PY = [sys.executable, "-I", "-X", "utf8"]
-MAGICK = shutil.which("magick") or next(iter(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe")), None) or "convert"
+MAGICK = (shutil.which("magick") or next(iter(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe")), None)
+          or (os.name != "nt" and shutil.which("convert"))
+          or (shutil.which("gm") and os.path.join(TOOLS, "magick_gm.py")) or "magick")   # jen GraphicsMagick: náhrada ze skillu
 VYSLEDKY = []
 
 

@@ -4,7 +4,9 @@
 
 ## Nástroje
 Zkontroluj: `python3 --version` (≥ 3.9), `node --version` (≥ 22.12, kvůli Astru 7), `magick -version` (ImageMagick 7; je-li jen verze 6
-s příkazem `convert`, nástroje ji mimo Windows použijí samy), `git --version`.
+s příkazem `convert`, nástroje ji mimo Windows použijí samy; je-li jen **GraphicsMagick** (`gm version`), nástroje mimo
+Windows použijí náhradu `tools/magick_gm.py` a ImageMagick instalovat není nutné), `git --version`. Vlastní příkazy
+na obrázky pak spouštěj přes `python3 -I tools/magick_gm.py …` místo `magick …` (umí jen to, co potřebují nástroje).
 Co chybí, pomoz nainstalovat. Instalace systémových věcí nech uživatele potvrdit; interaktivní příkazy mu dej
 s předponou `!`, ať je spustí sám.
 - **macOS:** Homebrew `brew install python node imagemagick git`.

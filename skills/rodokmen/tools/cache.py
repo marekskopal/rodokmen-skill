@@ -184,7 +184,7 @@ def uloz(klic, data):
 
 def _magick():
     return (shutil.which("magick") or next(iter(sorted(glob.glob(r"C:\Program Files\ImageMagick*\magick.exe"))), None)
-            or (os.name != "nt" and shutil.which("convert")))
+            or (os.name != "nt" and shutil.which("convert")) or (os.name != "nt" and shutil.which("gm") and os.path.join(os.path.dirname(os.path.abspath(__file__)), "magick_gm.py")))
 
 
 def odvod(src, out, crop=None, zmenseni=1):
