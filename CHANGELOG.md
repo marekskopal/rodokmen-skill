@@ -6,6 +6,24 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.7 – 21. 12. 2026
+
+**Nové**
+- **Komunitní sdílení přečteného** (`sdileni.py`, převzato z upstream PR #185): Claude se před otevřením knihy podívá
+  do Mapy matrik (kde v knize začíná rok nebo ves) a do indexu matrik (zápisy, které už někdo přečetl) a ušetří tak
+  listování i snímky. Na oplátku se jednou zeptá, jestli smí sdílet, co sám přečetl; bez souhlasu nic neodešle.
+  Oproti PR posílá i doslovný text zápisu, který index od 20. 12. 2026 vyžaduje (převzato z dejiny-domu-skill).
+- **`zesil_snimek.py`**: zesílí vybledlé písmo, tužku a mikrofilm (odečte pozadí, ztmaví písmo) a uloží porovnání
+  s originálem. Funguje s ImageMagickem i s GraphicsMagickem.
+- **`hroby.py`**: hřbitovní pasporty obcí na GisOnline – zemřelí 20. století s daty narození a úmrtí, u hrobu i
+  spolupohřbení (často rodina). Hodí se tam, kam matriky online nesahají.
+- **`valecne_hroby.py`**: pomníky padlých a válečné hroby v obci a Evidence padlých 1. světové války (ročník,
+  domovská obec, útvar, místo smrti a odkaz na kartotéku VÚA).
+
+**Návody**
+- Nástroje převzaté z [dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (MIT) jsou popsané
+  v `portaly.md` (Hroby a hřbitovy), `matriky.md` (Když se zápis nedaří přečíst) a `sdileni.md`.
+
 ## 0.12.3-ms.6 – 21. 12. 2026
 
 **Opravy**
