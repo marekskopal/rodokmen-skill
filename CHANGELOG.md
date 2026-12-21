@@ -6,6 +6,13 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.5 – 21. 12. 2026
+
+**Opravy**
+- `rel` u `SIDE` je volný popis vztahu („manželka (1. manželství)“, „otčím“) – `kontrola.py` ho už nehlásí jako chybu,
+  jen upozorní na „bratr/sestra“ bez slova „sourozenec“ (web takové neřadí mezi sourozence). Web ukáže vztah u karty
+  příbuzného; „(nevlastní)“ a „(?)“ pozná i z volného textu.
+
 ## 0.12.3-ms.4 – 21. 12. 2026
 
 **Nové**
