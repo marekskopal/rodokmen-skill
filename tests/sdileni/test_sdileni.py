@@ -116,7 +116,7 @@ ok(not sdileni.stejne_cteni(r, ["75", "1918-01-17", "Z"], "claude-opus-5-5/high 
 os.makedirs("pracovni/sdileni", exist_ok=True)
 os.environ["SDILENI_MODEL"] = "claude-opus-5-5/high"
 radky = [{"klic": "hotovy", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "300", "typ": "N", "datum": "1755-01-27", "obec": "Choceň",
-          "osoby": "dítě: Alžběta;\notec: Tomáš", "ostatni": "", "jistota": "vysoká", "text": "Die 27 Jan.\n  baptizata est\tAlžběta"},
+          "osoby": "dítě: Alžběta;\notec: Tomáš", "ostatni": "", "jistota": "vysoká", "text": "Die 27 Jan. |\n  baptizata est\tAlžběta"},
          {"klic": "bez_textu", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "301", "typ": "N", "datum": "1755-02-01",
           "osoby": "dítě: Jan", "jistota": "vysoká", "text": ""},
          {"klic": "souhrn", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "302", "typ": "N", "vynechat": "jen souhrn"}]
@@ -127,7 +127,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     zap, cetl, _ = sdileni.pripravene_zapisy(n)
 ok([x["klic"] for x in zap] == ["hotovy"], "bez textu se neposílá, vynechaný ne")
 ok(zap[0]["text"] == "Die 27 Jan. | baptizata est Alžběta" and zap[0]["osoby"] == "dítě: Alžběta; otec: Tomáš",
-   "text: konec řádku |, bez tabulátorů a nových řádků: " + repr(zap[0]["text"]))
+   "text: | od Clauda zůstane, tabulátory a nové řádky na mezeru: " + repr(zap[0]["text"]))
 ok(n["neposilat"] == ["souhrn"], "vynechaný zápis do neposilat")
 sdileni.odeber_z_navrhu({"hotovy"})
 ok([json.loads(l)["klic"] for l in open("pracovni/sdileni/zapisy.jsonl", encoding="utf-8")] == ["bez_textu"], "v návrhu zbyde nedoplněný")

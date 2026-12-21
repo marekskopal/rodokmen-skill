@@ -93,8 +93,10 @@ Ve stejné chvíli jako uložení do gitu po větším kroku:
    věk, příčina smrti, strana) a `jistota` (vysoká / střední / nízká) – **jen z `_orig` a `_shrnuti`**, nejisté místo
    `[?]`, bez ztotožnění osob a závěrů rodokmenu. Zápisy bez přepisu tam nejsou. Dál:
    - `text`: celé znění zápisu z `_orig` tak, jak ho písař napsal (jeho pravopis, nerozvedené zkratky), bez našich
-     popisků a oddělovačů sloupců (`[Jméno]`, `·`, `|` mezi sloupci), nejisté `[?]`, nečitelné `…`. Konec řádku
-     na snímku je `|` (nový řádek nástroj na `|` převede sám), jinde `|` nepiš. **Proč:** index text vyžaduje u každého
+     popisků a oddělovačů sloupců (`[Rok]`, `[Otec]`, `·`, `|` mezi sloupci), nejisté `[?]`, nečitelné `…`. `|` piš jen
+     tam, kde na snímku končí řádek písma; nový řádek v `_orig` často odděluje sloupce, ne řádky (nástroj ho změní
+     na mezeru). Je-li `_orig` překlad nebo převyprávění (popisky sloupců česky u německého zápisu), doslovný text
+     z něj není – zápis označ `vynechat`, nebo text přečti znovu ze snímku. **Proč:** index text vyžaduje u každého
      zápisu přečteného modelem (bez něj kontrola indexu zápis odmítne) a podle `|` páruje zápis s řádky skenu.
    - `vynechat` (krátký důvod) u zápisu, který do indexu jako jeden řádek nepatří: souhrn více zápisů, výtah ze
      soupisu, `_orig` jako překlad nebo převyprávění místo přepisu. Nástroj ho pak už nenabídne.

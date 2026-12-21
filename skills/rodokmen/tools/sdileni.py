@@ -606,7 +606,7 @@ def navrh(znovu=False):
                                ensure_ascii=False) + "\n")
     print(f"pracovni/sdileni/zapisy.jsonl: {len(zapisy)} zápisů. Doplň u každého datum (ISO), obec (ves a číslo domu), "
           f"osoby (role: jméno, …), ostatni (kmotři, svědci, kněz, věk, příčina), jistota (vysoká/střední/nízká) a text "
-          f"(doslovné znění zápisu z _orig, konec řádku „|“) – jen z _orig a _shrnuti, nejisté místo [?], žádné závěry "
+          f"(doslovné znění zápisu z _orig, konec řádku na snímku „|“) – jen z _orig a _shrnuti, nejisté místo [?], žádné závěry "
           f"rodokmenu (kdo je kdo). Zápis, který do indexu nepatří (jen souhrn, výtah, překlad), označ vynechat. "
           f"Body ({len(body)}) jsou hotové.")
     return 0
@@ -709,13 +709,10 @@ def odeslat_mapu(body, klic):
 DELKA_POLE = {"snimek": 20, "datum": 20, "obec": 120, "osoby": 600, "ostatni": 600, "jistota": 20, "text": 4000}
 
 
-def jeden_radek(hodnota, pole):
+def jeden_radek(hodnota):
     """Pole do řádku TSV: bez tabulátorů a nových řádků (schránka je odmítne, v indexu by rozbily sloupce).
-    V doslovném textu je konec řádku zápisu „|“ (README indexu, sloupec text)."""
-    hodnota = str(hodnota or "").strip()
-    if pole == "text":
-        hodnota = re.sub(r"\s*(\r?\n)+\s*", " | ", hodnota)
-    return re.sub(r"\s*[\t\r\n]+\s*", " ", hodnota).strip()
+    Nový řádek nepřevádí na „|“ (konec řádku na snímku v textu): v přepisech projektu odděluje i sloupce."""
+    return re.sub(r"\s*[\t\r\n]+\s*", " ", str(hodnota or "")).strip()
 
 
 def pripravene_zapisy(n):
@@ -734,7 +731,7 @@ def pripravene_zapisy(n):
         zapisy = [z for z in zapisy if z["klic"] not in set(chybi)]
     for z in zapisy:
         for p in DELKA_POLE:
-            z[p] = jeden_radek(z.get(p), p)
+            z[p] = jeden_radek(z.get(p))
     dlouhe = [f"{z['klic']} ({p})" for z in zapisy for p, mez in DELKA_POLE.items() if len(z[p]) > mez]
     if dlouhe:
         sys.exit(f"Příliš dlouhé pole (osoby a ostatni nejvýš {DELKA_POLE['osoby']} znaků, text {DELKA_POLE['text']}): "
@@ -783,7 +780,7 @@ def zapis_do_indexu(d, zapisy, cetl):
         if radky[0] == "\t".join(HLAVICKA_INDEXU[:-1]):
             radky[0] += "\ttext"   # první zápis s textem připíše sloupec text na konec hlavičky (README indexu)
         vals = [z["snimek"], z["datum"], z["typ"], z["obec"], z["osoby"], z["ostatni"], z["jistota"], cetl, "", z["text"]]
-        radky.append("\t".join(jeden_radek(v, "") for v in vals[:len(radky[0].split("\t"))]))
+        radky.append("\t".join(jeden_radek(v) for v in vals[:len(radky[0].split("\t"))]))
         with open(tsv, "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(radky) + "\n")
         zmenene.add(os.path.relpath(tsv, d))
