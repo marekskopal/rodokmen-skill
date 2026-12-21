@@ -110,7 +110,10 @@ přepisem** – nejdřív zjisti příčinu a zkus ji odstranit:
    `--kontrast` (níže). Hustou ruku čti z pruhů po 3–4 řádcích v šedé s kontrastem a mírně zvětšených:
    `magick x.jpg -crop <š>x<v>+<x>+<y> +repage -colorspace Gray -contrast-stretch 2%x30% -resize 125% pruh.jpg`
    (ověřeno: gruntovní kniha Kolinec 1779 – z poloviny čitelného textu na dvě třetiny, slova se přestala slévat).
-   Sporné slovo pak ještě jednou zvlášť na 200–300 %.
+   Sporné slovo pak ještě jednou zvlášť na 200–300 %. Když `--kontrast` nestačí (mikrofilm s tmavými okraji, žloutnutí,
+   nerovnoměrné osvětlení, tužka): `python3 -I tools/zesil_snimek.py <snímek> [x0,y0,x1,y1] [--zvetsit 2]` odečte
+   pozadí a písmo ztmaví; čti z `<jméno>_porovnani.jpg` (nahoře originál, dole zesílený) – zesílení zvýrazní i skvrny
+   a ztuční přeškrtnutí, sporné místo rozhodne originál. Výřez pro web dělej z originálu (`vyrez.py`).
 3. **Písmo a jazyk** – kurent nebo latinka, česky, německy, latinsky; nejisté písmeno porovnej se stejným písmenem
    téže ruky na stránce.
 4. **Kontext** – jména a obce se čtou mnohem líp, když víš, co čekat: vsi panství, rejstřík knihy, sousední zápisy,
@@ -134,7 +137,7 @@ a obec“ bez vysvětlení nestačí.
 - **Vybledlé písmo** (mikrofilm, propiska nebo tužka 1945–1949, celé knihy hlavně v eBadatelně): je-li písmo zápisu
   světlé nebo stránka vypadá skoro prázdná, čti z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
   `overit.py … --kontrast`; jinak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stránku
-  **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem. Do webu pak dej kontrastní výřez
+  **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem a `zesil_snimek.py`. Do webu pak dej kontrastní výřez
   a poznamenej to v přepisu. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
 - Do ~1780 latina nebo čeština, pak hodně němčina (kurent), od ~1860 často čeština, ve 20. století čeština.
 - Česká jména v němčině/latině: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
