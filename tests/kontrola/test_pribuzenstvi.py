@@ -52,6 +52,8 @@ out = kontrola({"pribehy/novakovi.md": "---\ntitle: X\n---\nBabička Anna Malá 
 check("příběh rodu v data/pribehy/: babička → prababička", "prababička Anna Malá" in out and "pribehy/novakovi.md" in out, out)
 out = kontrola({}, lines={8: ("Novákové", "Rod začíná dědečkem Janem Novákem."), 9: ("Malí", "Babička Anna Malá z Holic.")})
 check("LINES: popis rodu se kontroluje", "popisu rodu Malí" in out, out)
+out = kontrola({"zajimavosti.md": "Zemřela i babička Anna. Malé Marii bylo pět let."})
+check("jen křestní jméno (babička jiné osoby z textu) se nehlásí", "příbuzenské slovo" not in out, out)
 out = kontrola({"zajimavosti.md": "<!-- dědeček Jan Novák -->\nNic."})
 check("komentáře se nekontrolují", "příbuzenské slovo" not in out, out)
 
