@@ -242,6 +242,9 @@ a obec“ bez vysvětlení nestačí.
 - Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji).
 - Stejný předek dvakrát v rodokmenu (vzdálení příbuzní se vzali) – v datech `SAME`.
 - Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.
+- Zápisy narození z 90. let 19. století (brněnská diecéze) mívají dole v kolonce dopsané **místo a datum sňatku rodičů**
+  („Křižanov 20/11 1888“) a u rodičů jejich data narození – bez hlavičky sloupce; snadno se přehlédnou nebo přiřadí
+  k vedlejšímu řádku.
 - Oddací zápis uvádí „narozen dle mat. IV f. 149“ – podle folia najdeš křest jedním stažením (folio ≈ snímek − posun knihy).
 - Čtení pomocníků (subagentů) i jiných nástrojů na čtení písma vždy ověř sám na snímku (princip čtyř očí, SKILL.md → Pomocníci).
 

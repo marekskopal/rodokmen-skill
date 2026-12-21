@@ -155,7 +155,9 @@ pro každý web pro všechny procesy na počítači.
   (`Promise.all`) ani smyčky přes celé svazky.
   Postupná smyčka `fetch` jen pro snímky, které opravdu čteš, a jen tam, kde ji `portaly.md` u archivu uvádí.
 - **Archiv může zablokovat i prohlížeč** (403 po stovkách snímků za den). Když se snímek nenačte nebo stránka hlásí
-  chybu, podívej se do síťových požadavků prohlížeče. Při 403, 429 nebo 503 hned skonči, zapiš to brzdě
+  chybu, podívej se do síťových požadavků prohlížeče (u MZA se chyba ukáže jen v konzoli). **HTTP 503** (server
+  přetížen) není blokace: postupuj s odstupem 5 → 10 → 20 → 40 → 60 min a pokaždé zkus jeden snímek; konec až po 503
+  i po hodinové pauze (`portaly.md` → MZA). Při 403, 429, bílém snímku nebo 503 po hodinové pauze hned skonči, zapiš to brzdě
   (`python3 -I tools/slusne.py zastav <web> "HTTP 403 v prohlížeči"` – zastaví i skripty a pomocníky), řekni to
   uživateli a na tom archivu ten den už nepokračuj (ani z jiné sítě). Když nejde ani prohlížeč, ať uživatel snímek
   uloží sám do `pracovni/` a pošle adresu stránky (z ní je kniha a číslo snímku pro `odkaz`).

@@ -48,6 +48,9 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Nevlastní rodiny:** výměnkář může být nevlastní rodič; vztah uvádí gruntovní kniha.
 - **Nalezenci:** bez rodičů – spoj přes číslo nalezince (vídeňský nalezinec, Findelhaus) a obec kojné.
 - **Vojáci:** dva znaky jsou **pluk a domovská obec** (z kmenového listu), ne jen místo narození.
+- **Podobná příjmení v jedné vsi** (Czepa/Tschepa × Ripka/Rzipka) mohou patřit dvěma souběžným rodinám a rejstřík je
+  může řadit pod jiné písmeno. Než ztotožníš podle podobnosti jména, porovnej rodiče a kmotry obou skupin a sleduj
+  oba muže (sňatky, úmrtí).
 - Před zápisem „tatáž osoba“ vyjmenuj **ostatní kandidáty** stejného jména ve farnosti a u každého, proč nesedí
   (do `note` nebo do deníku). A napiš, jaký nový doklad by závěr vyvrátil.
 
@@ -105,6 +108,12 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Sudetoněmecká rodina po 1945:** Heimatortskartei (HOK) → spisy Lastenausgleich → obecní seznamy obyvatel a
   pohřešovaných (vše Bundesarchiv Bayreuth, níže). Spojuje bydliště k 1. 9. 1939.
 - **Změna jména, jazykové tvary:** všechny tvary osoby i místa (výše).
+- **Neznámé místo narození (19. století):** najdi rodinu ve **sčítání lidu 1869/1880/1890** – uvádí rodiště a datum
+  narození; 1890 (MZA) mívá přiložené úřední výpisy z matrik s přesným místem i farou (`portaly.md` → MZA).
+  Rozlousklo to i případ, kdy sňatek a sčítání 1921 udávaly špatné rodiště.
+- **Křest „nenalezen“ podle data z úmrtního zápisu:** pozdní úmrtní zápis hlásí pozůstalí z paměti – datum narození
+  bývá o rok i víc vedle (29. 6. 1857 × skutečně 3. 7. 1858). Než prohlásíš křest za nenalezený, ověř datum ve sčítání
+  1869/1880/1890.
 
 ## Prameny mimo ČR
 Portály, které skill zná (Matricula, Geneteka, FamilySearch), a jak z nich brát snímky: `portaly.md`.

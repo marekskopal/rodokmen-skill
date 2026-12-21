@@ -87,7 +87,9 @@ nebo dotaz s větší obcí či okresem. U **víceznačných názvů** (Podolí,
 („Podolí, Česko“ = Podolí u Brna) – v posledním sloupci výpisu zkontroluj okres a dej dotaz se sousední obcí
 (`mista.py pridej "Podolí" "Podol" "Podolí, Odlochovice"`). Místopis nejlíp zná rodina – když si nejsi jistý, zeptej se.
 `mista.py` hledá jen sídla a pod seznamem upozorní, když našel něco jiného než obec (bar, ulici) nebo když je nový bod
-víc než 50 km od všech ostatních míst projektu (nejspíš jiná obec stejného jména). Kontrola mapy (`kontrola.py`) u
+víc než 50 km od všech ostatních míst projektu (nejspíš jiná obec stejného jména). **Místní části** (Třebomyslice
+u Žatčan) OpenStreetMap často nenajde ani s dotazem a vezme stejnojmennou obec jinde – zadej rovnou souřadnice
+z mapy (ověřené s uživatelem): `mista.py pridej "Obec" --souradnice <šířka>,<délka>`. Kontrola mapy (`kontrola.py`) u
 předků bez obce vypíše v hranatých závorkách slova z faktů, která vypadají jako obec. Když je obec v `mista.json`,
 jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek`) – uprav výraz (`Přese?[kc]`).
 
@@ -127,7 +129,9 @@ v `web/src/data/site.json` (`people`). Při přejmenování osoby se slug změn�
   Nově zjištění předci `ged` nemají – to je v pořádku, při sloučení budou nové osoby (`kontrola.py` je vypíše jako informaci).
 - Starší strom z **Brother's Keeper** (kódování ANSI a česká data „SRPEN 1945“ nástroj převede sám): místa tam bývají
   v 6. pádě („Táboře“) – do `osoby.py` je přepiš do 1. pádu. Kořenem takového stromu často nejsou uživatel, ale jeho
-  děti (oba rody) – výchozí osobu proto vyber jménem.
+  děti (oba rody) – výchozí osobu proto vyber jménem. Export z Brother's Keeper přes aplikaci Family Gem (Android) má
+  v hlavičce `CHAR ANSI`, ale písmena ř, č, ě ve jménech chybějí úplně („Kateina“, „Sedláek“) – opravit to nejde,
+  jména ověř v matrice.
 - **Záloha stromu z MyHeritage** (ZIP se souborem `<strom>.ftb` a složkou `Photos/` – databáze, ne GEDCOM): rozbal do
   vlastní složky v `dokumenty/` (bývá velká – dej ji do `.gitignore`), pak
   `python3 -I tools/ftb_export.py <strom.ftb> dokumenty/strom.ged "Jméno Příjmení" <rok narození> pracovni/prima_linie.md <složka Photos>`.

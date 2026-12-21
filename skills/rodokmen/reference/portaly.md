@@ -25,6 +25,11 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - Snímky obrazovky na těžkých stránkách padají na timeout; text čti přes `get_page_text` / `read_page` nebo
   `innerText`.
 
+**Kód v prohlížeči běžící na pozadí** (Playwright `browser_run_code_unsafe` přesunutý na pozadí) **nejde zastavit**
+přes TaskStop – smyčka v prohlížeči běží dál, a když mezitím otevřeš jiný snímek, její snímky obrazovky zachytí cizí
+stránku. Takovou smyčku (jen tam, kde ji u archivu návod dovoluje) piš s pojistkou: v každém kroku
+`if (window.__stop) break;` a zastav ji `browser_evaluate(() => window.__stop = true)`; jinak ji nech doběhnout.
+
 ## ARON (SOA Zámrsk) – hotové nástroje
 - **Hledání svazků:** `python3 -I tools/aron_search.py "Holice"` → řádky `apu_id | signatura, roky | druh, obce`.
   Popis obsahuje druh knihy (NAROZENÝCH / ODDANÝCH / ZEMŘELÝCH, index) a všechny obce farnosti.
@@ -40,6 +45,8 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - Stejnojmenných obcí bývá víc (Vinice u Hořic × Vinice u Velké Jesenice). Výsledky jsou seřazené podle farnosti;
   zúžit jde víc slovy oddělenými čárkou, která musí být v popisu všechna: `aron_search.py "Vinice,Hořice"`
   (nebo hledej sousední obec či farní obec).
+- **Dvojstrany:** snímek ARONu bývá dvojstrana. Při rychlém procházení sloupce (ženichů, jmen) vyřízni **vždy obě
+  strany a celou výšku** – zápis vpravo dole se jinak snadno přehlédne. Má-li kniha rejstřík, začni jím.
 - U starých far hledej nejdřív **souhrnné indexy** (popis „index NAROZENÝCH…“ přes mnoho let), často sahají do 17. století.
 - Obec nenalezena? Zkus název **bez přívlastku** („Lhota“ místo „Horní Lhota“) a starý název. Starší matriky
   (před ~1784) bývají ve faře sousedního města; indexy fary mají oddíly po vesnicích
@@ -259,6 +266,9 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   a na konci mají rejstřík. Vedle farních knih bývají i **druhopisy** („T“ v signatuře, viz `matriky.md`).
   Když pole Signatura „zamrzne“ a vrací pořád předchozí knihu, napiš obec do hlavního fulltextového pole (Enter)
   nebo ji vyber v poli „Územní rozsah“ z našeptávače.
+- **Fary s knihami po obcích:** pod obcí bývají jen roky, kdy k faře patřila (Třeština u fary Dubicko jen 1850/1863–1882)
+  – rozhodne „Územní rozsah“ v detailu svazku. Zkomolené německé názvy obcí (Fritschein → Tritschein = Třeština)
+  pomůže ztotožnit místopisný slovník (např. ehemalige-ostgebiete.de, Gemeindelexikon).
 - **Detail svazku nikdy neotvírej přímou adresou `vysledekDetail/<id>`.** Badatelna drží výsledky hledání v relaci
   a taková adresa ukáže N-tý (bez `page` první) výsledek posledního hledání nebo snímky naposledy otevřeného
   svazku – ne svazek z adresy. Svazek otevři trvalým odkazem `https://digi.archives.cz/da/permalink?xid=<id>`
@@ -303,6 +313,9 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
      snímek do mezipaměti a do `pracovni/x.jpg`; dál `vyrez.py`. Hlásí-li chybějící dlaždice, zopakuj krok 2; když
      nepřibudou (jiný prohlížeč, Windows), zůstaň u snímků obrazovky.
   Jen snímky, které čteš, žádné dávky celých svazků ani pomocníci na tomto archivu.
+- **Drobné písmo (knihy kolem 1807–1820):** přiblížení v prohlížeči má strop (asi 2,5×) a písmo může zůstat
+  nečitelné. Tlačítko „uložit“ otevře stránku s CAPTCHOU – plné rozlišení tak uloží jen uživatel. U hustě psaných
+  knih ho rovnou požádej o uložení několika konkrétních snímků (svazek + číslo snímku) do `pracovni/`.
 - **POZOR na blokování**: rychlé dotazy → CAPTCHA, „operace vyhodnoceny jako
   nestandardní“ nebo „Access blocked“ na 30 minut. Pauza aspoň 10 s mezi stránkami (krok čekání), stránky výsledků neprocházej
   za sebou a nepouštěj smyčky na pozadí ani dávky celých svazků. **Žádný `fetch`** (na `showZoomify`, permalinky
@@ -327,24 +340,41 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - Portál `https://www.mza.cz/actapublica/`, bez přihlášení. **Od 2. 11. 2026 MZA blokuje stahovací skripty** (ověření
   Altcha, adresy dlaždic s tokenem) a výjimky nedělá. Skriptem jen hledání knih (níže, brzda 1 dotaz za 4 s, jiné
   adresy MZA brzda zastaví). Snímky jen v jejich prohlížeči: přiblížit zápis a uložit snímek obrazovky. Žádné
-  stahování, `fetch` ani skládání dlaždic, žádní pomocníci. **Prohlížeč: Playwright** (uloží snímek do souboru).
+  stahování, `fetch` ani skládání dlaždic, žádní pomocníci. **Prohlížeč: Playwright** (uloží snímek do souboru)
+  **nebo Claude in Chrome** (uživatelův Chrome; snímek oblasti zápisu ulož `computer` → `zoom` s `region`
+  a `save_to_disk` jako u ZA Opava, nebo čti přímo z obrazovky a ukládej až nalezený zápis).
   **Vestavěný prohlížeč Claude desktop pro MZA nepoužívej** – podle hlášení uživatelů dostává na snímky 403 i po dni
   pauzy, zatímco běžný prohlížeč projde. Bez Playwrightu ať uživatel otevře snímek ve svém prohlížeči a pošle snímky
   obrazovky sám (celá dvoustrana na orientaci, pak přiblížený zápis – kolečko myši, macOS Cmd+Shift+4,
   Windows Win+Shift+S) a ulož je do `pracovni/`.
 - Kniha: `python3 -I tools/slusne.py curl -s "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>"`
   → HTML tabulka (číslo knihy, původce, roky N/O/Z, počet snímků, odkaz `matrika/detail/<id>`; číslo knihy ≠ id).
-  Výsledky po 20 – projdi i další stránky, než řekneš, že tam obec není. U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
+  Výsledky po 20 – **projdi všechny stránky**, než řekneš, že tam obec není: stejnojmenné obce (Bílovice nad Svitavou,
+  Velké Bílovice, Bílovice u Uh. Hradiště, u Prostějova…) se řadí za sebou a hledaná bývá až na 2.–3. stránce, i když
+  má vlastní knihy. Počet stránek je ve stránkování pod tabulkou – přečti ho z první stránky.
+  U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
   kolem 1784 mají starší zápisy v mateřské faře. Ověření na detailu knihy proběhne samo za pár sekund.
+- **Děti ze zemské porodnice v Brně** (od 1785) mají vlastní matriky (původce „Zemská porodnice Brno“) – nehledej po
+  farách, do pole obce zadej „porodnice“. U matky je jen jméno se zkratkou „ang.“ (angeblich, údajně), bez bydliště
+  a rodičů.
 - Detail knihy má „Části matriky“ s rozsahy snímků (narození 1–43, index narozených 43–93, u knih pro víc obcí po obcích).
   Snímek s hledaným rokem odhadni (snímky ÷ roky). Rejstříky uvádějí stranu, ne snímek: přečti čísla stran na 1–2 snímcích
   a dopočítej (vztah bývá lineární, kniha od knihy jiný).
+- **Rejstříky oddaných** (samostatné knihy „index O“) bývají neúplné (v jedné knize chyběly dva sňatky z jednoho roku).
+  Záporný výsledek z rejstříku ber jen orientačně; u malých far (2–6 snímků na rok) je spolehlivější projít knihu.
+  Rejstříky bývají řazené po skupinách písmen (B/P, C/K, D/T…) a uvnitř chronologicky – orientuj se podle prvního
+  a posledního snímku skupiny.
 - **Listuj v otevřené stránce** (`viewer.goToPage(n-1)`, šipky) – návrat na už zobrazený snímek jde z mezipaměti
   prohlížeče a MZA nic nestojí. Stránku neobnovuj a adresu snímku znovu neotvírej: nové načtení dostane nový token
   a stáhne všechny dlaždice znovu.
 - Prohlížeč je OpenSeadragon v proměnné `viewer`: `viewer.goToPage(n-1)`, `viewer.viewport.goHome(true)` a snímek okna
-  (scale css) – rok a měsíc v záhlaví. U nalezeného zápisu odečti z aktuálního snímku okna rohy zápisu a přibliž ho
-  úryvkem (browser_evaluate); pak ulož snímek prvního prvku `.openseadragon-container` v rozlišení zařízení do
+  (scale css) – rok a měsíc v záhlaví. Po `goToPage` **počkej na událost `open`**
+  (`await new Promise(ok => viewer.addOnceHandler('open', ok))`), jinak snímek okna občas zachytí ještě předchozí snímek.
+  Přiblížení na část snímku zadanou zlomky 0–1 (bez odečítání pixelů):
+  `viewer.viewport.fitBounds(viewer.world.getItemAt(0).imageToViewportRectangle(x*W, y*H, w*W, h*H), true)`
+  (`W`, `H` = `viewer.world.getItemAt(0).getContentSize()`). Prvek prohlížeče bývá širší než okno – výřez kontroluj. U nalezeného zápisu odečti z aktuálního snímku okna rohy zápisu a přibliž ho
+  úryvkem (browser_evaluate); pak ulož snímek prvního prvku `.openseadragon-container` (v Playwrightu cíl
+  `.openseadragon-container >> nth=0` – druhý kontejner je navigátor a jinak to spadne na „strict mode violation“) v rozlišení zařízení do
   `pracovni/mza_<kniha>_<snímek>.png` (Playwright ukládá jen do složky projektu) a dál `vyrez.py` jako u jiných portálů:
   ```js
   async () => {
@@ -357,9 +387,12 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
     return location.href;
   }
   ```
-- Nezobrazuj celou stránku v plném rozlišení (velké okno) – stovky dlaždic naráz a MZA vrací 503. Tempo u MZA aspoň
+- **Chyba se ukáže jen v konzoli** („Tile failed to load … 503“), stránka nic nehlásí – po každém přiblížení zkontroluj
+  konzoli nebo síťové požadavky prohlížeče.
+- Nezobrazuj celou stránku v plném rozlišení (velké okno) – stovky dlaždic naráz a MZA vrací 503. Archiv zatěžuje
+  hlavně počet přiblížení: přibližuj spíš po polovinách dvoustrany než po čtvrtinách či osminách. Tempo u MZA aspoň
   **15 s** mezi snímky, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které opravdu čteš. Když
-  ověření nepustí nebo MZA hlásí chybu, skonči a řekni to uživateli.
+  ověření nepustí nebo MZA hlásí chybu (kromě 503 – postup níže), skonči a řekni to uživateli.
 - **Limit: počítej jen s 10–15 snímky denně.** Limit je na IP adresu – sdílí ho všichni ve stejné síti a platí i pro
   běžný prohlížeč uživatele; každé přiblížení se počítá (stahuje nové dlaždice). Než začneš, vyber s uživatelem snímky,
   které opravdu potřebuješ (rejstřík, odhad snímku podle let), a do limitu se vejdi.
@@ -368,6 +401,14 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   blokace může přijít hned na první snímek i po dni klidu. Pauza aspoň celý den, pak zkus nejvýš jeden snímek.
   **Jinou síť, VPN ani mobilní data po blokaci nikdy** – stopka platí pro archiv, ne pro připojení.
 - Dlaždice vracející **410** není blokace – vypršel token v adrese; stačí znovu otevřít stejnou adresu snímku (`?image=…jp2`).
+  **Pozor:** s vypršelým tokenem `viewer.goToPage(n)` změní číslo snímku i adresu, ale na obrazovce zůstane
+  **předchozí snímek** – vypadá jako platný obsah jiného snímku. Když se obsah nápadně shoduje s dřívějším, zkontroluj
+  `performance.getEntriesByType('resource')` (status 410) a stránku otevři znovu adresou `?image=…`.
+- **503 (server přetížen) v prohlížeči:** na rozdíl od 403/429 a bílého snímku (blokace → okamžitě skonči, výše) může
+  jít o krátkodobé přetížení. Postupuj s odstupem: pauza 5 min (časovačem, ne odhadem) a zkus **jeden** snímek;
+  při dalším 503 pauza 10, 20, 40 a 60 min. Teprve 503 po hodinové pauze znamená konec do druhého dne
+  (`slusne.py zastav www.mza.cz "503"`). Každé 503 zapiš do deníku s časem a počtem snímků toho dne. Během pauzy
+  na MZA nic jiného nezkoušej.
 - Trvalý odkaz = adresa v prohlížeči `…/matrika/detail/<id>?image=<soubor>.jp2` (soubor končí číslem snímku × 10:
   snímek 16 → `…-00160.jp2`). Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4).
 - Doména actapublica.eu MZA nepatří (MZA to potvrdila) – nepoužívej ji, jen www.mza.cz/actapublica. Když MZA nejde
@@ -379,6 +420,11 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   `…/digisada/detail/<id>` má stejný prohlížeč `viewer` jako matriky (postup výše). Snímek 1 je soupis s metadaty
   (rozpis čísel, poznámky typu „čp. 134 má 2 archy“), pak archy po domech. 1857 uvádí jen rok narození, 1869 a 1880
   místo i datum; sloupec dat narození bývá psaný svisle – při čtení přiblížený výřez otoč o 90°.
+  Přes kolonky bývají přeložené lístky (kontrolní lístky, úřední výpisy) – sousední snímek bývá stejný arch bez nich.
+  **Sčítání 1890** mívá u archů přiložené **výpisy z matrik** („Ke sčítání lidu: bez kolku a poplatku“) s přesným
+  místem narození (i dvůr, samota) a farou, která výpis vydala – rozlousknou mrtvý bod s neznámým rodištěm.
+  Sčítací operáty mají vlastní obrazový server (`/iipsrv/`, matriky `/iip-srv/`) a podle zkušenosti oddělený limit;
+  brzda ale zastavuje celé www.mza.cz – po blokaci nech MZA ten den být celé.
 
 ## Pražské policejní přihlášky 1850–1914 (Národní archiv) – `tools/policie_prihlasky.py`
 - Karty pražských rodin: hlava rodiny, manželka s rokem a místem narození, děti s roky, adresy, někdy místo sňatku.
@@ -404,9 +450,10 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - **Farní příslušnost se měnila**: obec mohla patřit k sousední faře (Lipowa → Radziechowy do 1896) – hledej i tam.
 - Nestahuj hromadně: PTG uvádí „linkujemy, nie pobieramy danych“ (odkazujeme, nestahujeme) a po desítkách rychlých dotazů
   server vrací nefiltrovaná data. Dotazy dávkuj, s pauzami, a výsledky si ověř.
-- Jednotlivý dotaz jde i bez prohlížeče: `https://geneteka.genealodzy.pl/api/getAct.php?draw=1&start=0&length=10&bdm=B&rid=B&w=12sl&search_lastname=<příjmení>&search_name=&search_lastname2=&search_name2=&from_date=1850&to_date=1900&exac=1`
-  (`bdm`/`rid` B křty, S sňatky, D úmrtí; `w` vojvodství, např. 12sl slezské, 08op opolské) → JSON. Past: `recordsTotal` > 0
-  a prázdné `data` – zkus jen jedno příjmení bez křestního jména a užší roky. Stránkování opakuje řádky.
+- **Jen ručně přes formulář, pár dotazů.** Přímé volání `api/getAct.php` (skriptem i `fetch` ze stránky, i s pauzami)
+  vrací **podvržená náhodná data** (`recordsTotal` desítky tisíc, jména a obce z jiného regionu) a session se označí –
+  pak podvržená data vrací i běžná stránka. Žádné smyčky ani API. Výsledek vždy ověř: obec musí patřit do zvoleného
+  vojvodství a farnosti.
 - Skeny některých polských far jsou i na Matricule (výše) nebo FamilySearch (níže).
 
 ## FamilySearch (přes uživatelův přihlášený prohlížeč)
@@ -459,11 +506,28 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.
 
+## Litva a židovské matriky Ruského impéria (Vilno)
+- **Indexy:** LitvakSIG All Lithuania Database, výsledky na jewishgen.org – bezplatný účet JewishGen s vyplněným
+  profilem. Před přihlášením bývá kontrola Cloudflare – tu řeší uživatel.
+- **Matriky vilenského rabinátu** (LVIA f. 728) jsou na FamilySearch jako snímky (katalog „Crown Rabbinate. Vilnius“).
+  Dívky a chlapci jsou číslovaní zvlášť, řazení podle data ohlášení; na konci roku bývají dodatečné zápisy z let
+  1901–1936 (polsky). Psáno rusky (kurzíva).
+- **Čtení v Claude in Chrome bez ukládání souborů:** `fetch` snímku `…/dz/v1/<ARK>/$dist` s `credentials:'include'`
+  (viz FamilySearch výše) → `createImageBitmap` → výřez potřebných sloupců (zlomky šířky), rozdělený na horní a dolní
+  polovinu vedle sebe, do `<canvas>` v překryvné vrstvě stránky → snímek obrazovky. Jeden snímek = 1 požadavek
+  + 1 snímek obrazovky; ruská kurzíva je tak čitelná. Tempo jako u FamilySearch (jen snímky, které čteš).
+- Katolické křty z Vilna kolem 1900 na FamilySearch zaindexované nejsou – nenalezení v indexu nic nevylučuje.
+
 ## Hroby a hřbitovy
 - Kde jsou předci pohřbeni, víš z rozhovoru s rodinou (Fáze 1). Fotky náhrobků (jména, data, rodná příjmení) jsou
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
+- **Brno** (bez prohlížeče, přes brzdu): GeoServer WFS
+  `https://gis.brno.cz/services/mapserver/local/pahrb-brno/pg/zemreli/gservice?service=WFS&version=1.1.0&request=GetFeature&srsName=EPSG:5514&maxFeatures=100&cql_filter=zemrely ILIKE 'Příjmení Jméno%'`
+  (bez `srsName` vrací „Bad srid“; diakritiku v `cql_filter` posílej zakódovanou). Výstup: zesnulý, data úmrtí
+  a narození (jen u novějších pohřbů), hřbitov, skupina a hrob. Skupiny Ústředního hřbitova mají předponu „H“
+  (rodina řekne „38“, evidence „H38“). Evidence není úplná.
 
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,

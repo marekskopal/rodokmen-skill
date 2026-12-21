@@ -6,6 +6,25 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.2 – 21. 12. 2026
+
+**Návody**
+- **MZA Brno:** chyba 503 (přetížení) v prohlížeči se řeší postupným odstupem 5 → 10 → 20 → 40 → 60 minut s jedním
+  zkušebním snímkem, konec dne až po 503 i po hodinové pauze; 403, 429 a bílý snímek dál znamenají okamžitý konec.
+  Chyba se ukáže jen v konzoli – kontrolovat po každém přiblížení.
+- MZA: Claude in Chrome jako rovnocenný prohlížeč vedle Playwrightu; spolehlivé listování (`goToPage` + čekání na
+  `open`), přiblížení zadané zlomky snímku, cíl `.openseadragon-container >> nth=0`; vypršelý token (410) nechá na
+  obrazovce předchozí snímek – jak to poznat.
+- MZA: projít všechny stránky výsledků (stejnojmenné obce), matriky zemské porodnice v Brně, neúplné rejstříky
+  oddaných, rejstříky po skupinách písmen; sčítání 1890 s přiloženými výpisy z matrik.
+- Mrtvé body: neznámé rodiště a datum narození z úmrtního zápisu ověřit sčítáním 1869/1880/1890; podobná příjmení
+  v jedné vsi ověřit rodiči a kmotry.
+- Geneteka jen ručně přes formulář – přímé API vrací podvržená data.
+- Nové: Litva a židovské matriky Ruského impéria (LitvakSIG, FamilySearch), evidence hrobů Brna (WFS).
+- ZA Opava: fary s knihami po obcích, drobné písmo a ukládání snímků uživatelem; ARON: u dvojstran vždy obě strany.
+- Zápisy narození z brněnské diecéze 90. let 19. st. s dopsaným sňatkem rodičů; GEDCOM přes Family Gem bez ř/č/ě;
+  `mista.py --souradnice` u místních částí; zastavení smyčky v prohlížeči přes `window.__stop`.
+
 ## 0.12.3-ms.1 – 21. 12. 2026
 
 První vydání forku marekskopal/rodokmen-skill – vychází z 0.12.3 originálu.
