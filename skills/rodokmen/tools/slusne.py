@@ -36,6 +36,8 @@ from urllib.parse import urlsplit
 
 DOTAZ, OBRAZEK = 2.0, 0.1            # výchozí rozestup v sekundách
 LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
+    "kramerius.cbvk.cz": (10.0, 10.0),   # krajské Krameriusy (JVK, SVK Plzeň): po ~15 dotazech za 20 min 403 na hodinu (#189)
+    "kramerius.svkpk.cz": (10.0, 10.0),
     "archives.cz": (4.0, 0.3),       # ZA Opava (digi.archives.cz, images.archives.cz) – blokuje na 30 min, obrázky po ~6 snímcích 403
     "nominatim.openstreetmap.org": (1.1, 1.1),   # pravidla Nominatimu: nejvýš 1 dotaz za s
     "mza.cz": (4.0, 4.0),            # MZA Brno – skriptem jen hledání knih (ZAKAZ níže), blokuje i za rychlé dotazy na katalog
@@ -205,7 +207,14 @@ def _uloz(path, data):
     tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f)
-    os.replace(tmp, path)   # atomicky – souběžné procesy nikdy nenačtou rozepsaný soubor
+    for pokus in range(40):   # atomicky – souběžné procesy nikdy nenačtou rozepsaný soubor
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:   # Windows: stav má právě otevřený proces, který ho čte bez zámku (pockej po čekání)
+            if pokus == 39:
+                raise
+            time.sleep(0.025)
 
 
 def _cas(t):
@@ -265,6 +274,12 @@ def pockej(url_nebo_host, obrazek=None):
         _uloz(path, st)
     if slot > ted:
         time.sleep(slot - ted)
+        # Během čekání mohl web zastavit jiný proces nebo vlákno. Čte se bez zámku (zápis je atomický): zámek by na Windows
+        # čekal i celou vteřinu, dotaz by odešel pozdě a sešel se s dalším, který odchází včas.
+        st = _nacti(path)
+        if st.get("stop", 0) > time.time():
+            _ohlas(skupina, st)
+            raise Zastaveno(KOD)
 
 
 def zastav(host, duvod):

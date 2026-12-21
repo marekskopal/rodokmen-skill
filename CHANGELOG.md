@@ -6,6 +6,83 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.5-ms.1 – 22. 12. 2026
+
+Převzaté verze 0.12.4 a 0.12.5 originálu (popsané níže); úpravy forku zůstávají.
+
+**Nové**
+- `kramerius.py`: neveřejná díla jsou ve výpisu označená `NEVEŘEJNÉ` ve všech knihovnách (NK ČR, MZK, ČDK). Volba pro
+  jen veřejná díla se jmenuje `--verejna` jako v originálu, dosavadní `--verejne` funguje dál.
+
+**Opravy**
+- `kramerius.py` ukončí hledání, když je ve volbě překlep, a dotaz s `OR` v NK ČR hledá jen ve stránkách.
+- `kontrola.py` nespadne, když je `export_web.py` v projektu místně rozbitý.
+
+**Po aktualizaci projektu**
+- První `npm run data` může trvat několik minut (jednou překreslí snímky s rámečky), další už jsou rychlé.
+- Odkazy na snímky ARON z dřívějších verzí opraví `python3 -I tools/aron_img.py odkazy --opravit`.
+
+## 0.12.5 – 21. 12. 2026
+
+Návody, dokumentace a drobnosti od přispěvatelů. Nic se nemění ve formátu dat ani šablony webu, projekty se aktualizují jako obvykle.
+
+**Nové**
+- Jednodušší instalace a aktualizace: stačí o ně požádat Clauda („Nainstaluj mi plugin rodokmen z…“), nebo použít
+  jeden příkaz v terminálu (díky Borda).
+- Doporučené modely: hlavní Claude Opus 5.6 (staré písmo čte výrazně lépe než Opus 5.5), pro pomocníky Sonnet 5.6.
+- Přehled všeho, co jde nastavit (velikost a složka mezipaměti snímků, složka brzdy, cesta k `curl`), je
+  v `docs/nastaveni.md` (díky AdamFiser).
+- Návod ke sporným čtením: nejdřív je znovu projde silnější model ze snímků na disku, uživateli jde jen zbytek
+  (díky ondrejcitek-star); u příjmení se vždy ověřuje první písmeno (ſſ × P, Sl- × K, díky svamberk).
+- Nové prameny v návodech: písemnosti vrchnosti, zemské desky a databáze vodních mlýnů (díky mandmi92); FamilySearch
+  ve vestavěném prohlížeči a sčítání lidu (díky zdenekhejl); SOA Třeboň čti v přiblížení a při varování
+  archivu „Příliš mnoho požadavků“ přestaň (díky elhombreforestal).
+- Kontrola dat počítá řádky deníku s ID jako `BA-1` a upozorní na opakovaná ID; návody k předání výzkumu a GEDCOM
+  (díky vlapacek). eBadatelna hlásí, že čeká na další pokus (díky vlapacek).
+
+**Opravy**
+- Knihy úmrtí jdou do archivu po 75 letech od posledního zápisu, ne po 30 (§ 23 zákona 301/2000 Sb.); 30 let platí jen
+  pro vydání jednotlivého zápisu na úřadě. Opraveno v návodech, v README i ve výpisu
+  `ged_import.py` (díky jirihajek).
+- README správně uvádí, že pražské matriky (AHMP) a ZA Opava jdou jen přes Claude in Chrome.
+- Brzda zná limity krajských Krameriů (kramerius.cbvk.cz, kramerius.svkpk.cz); nový projekt ignoruje složky
+  `.playwright-mcp/` a `dokumenty/originaly/` (díky jirihajek a vlapacek).
+- Překlep ve větě o dotazech na uživatele (díky chrabros).
+
+## 0.12.4 – 21. 12. 2026
+
+Souhrn oprav, které do skillu přinesli přispěvatelé. Změny ve vytváření webu a v kontrole dat se projeví po aktualizaci
+projektu (Claude ji nabídne sám).
+
+**Velké díky: Borda** za přípravu celého vydání – výběr příspěvků, jejich opravy a testy (#302).
+
+**Nové**
+- Kontrola dat (`kontrola.py`) upozorní na prohozené rodiče (jméno ženy na čísle otce a naopak), osobu zapsanou
+  dvakrát a předka, který by byl svým vlastním předkem. Strom a vějíř na webu jdou do 14. generace; vějíř se zvětší
+  jen tomu, kdo tak vzdálené předky má (díky ochaloup).
+- Mapa na webu ukazuje jen obce, kde osoba sama žila; kontrola vypíše všechny předky, kterým se obec určit nepodařilo
+  (díky tomas-novak). Kdo chce na mapě i fary křtů a sňatků, nastaví ve `web.json` `"mapa_fary": true` (díky svamberk).
+- Export webu je rychlý: po přidání jednoho rámečku se překreslí jen ten snímek, ne stovky velkých skenů (díky kukulich).
+- Tabulky generací na stránce Předci mají stejné sloupce, i na mobilu (díky tomaskuthan).
+- Hledání v Krameriu zřetelně označí neveřejná díla; jen veřejná ukáže s `--verejna` (díky dominikvoda, jirihajek a svamberk).
+- Trvalé odkazy na snímky AHMP v novém tvaru a převod starých odkazů nástrojem `ahmp_odkaz.py` (díky ondrajanak).
+
+**Opravy**
+- Odkaz na snímek ARON otevře správný snímek, ne první (#18, díky dplachetka a ondrajanak); `aron_img.py odkazy --opravit`
+  opraví starší odkazy v projektu.
+- Snímky na čtení a přepis se stahují v plném rozlišení (#119, díky AdamFiser); když nejde stáhnout celý sken, záloha
+  po dlaždicích zůstává poloviční, aby archiv nedostal 4× víc požadavků.
+- Roky „* asi 1700“ na webu už nevypadají jako přesný rok a „* asi 1633 – † 1716“ neztratí úmrtí (#297, díky mosladil).
+- Úmrtí „před 1740“ se na webu a ve vějíři ukáže celé, dřív z něj zbyl jen otazník (díky tomas-novak).
+- Když archiv zastaví stahování, neodejdou už ani dotazy, které zrovna čekaly ve frontě (díky tomas-novak a svamberk).
+- Kontrola hledá citlivé údaje i v hypotézách a deníku, které jdou také na web (díky tomas-novak).
+- Export GEDCOM nespadne na stromě, kde je stejný předek zapsaný pod dvěma čísly a druhé číslo nemá řádek
+  (díky pavelzbornik).
+- Zamčená verze Vite 8.3.8 proti kritické zranitelnosti (díky MichalTichy).
+- „Co hledáme“ ukáže štítek stavu i s datem v závorce („Otevřené (12. 11. 2026): …“) a nově také hypotézy.
+
+**Návody**
+- Těžké písmo může Claude dát přečíst i pomocníkovi na nejsilnějším modelu; jména a čísla ověřuje zvlášť (částečně #119).
 ## 0.12.3-ms.7 – 21. 12. 2026
 
 **Nové**
