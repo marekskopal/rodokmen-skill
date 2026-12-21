@@ -75,6 +75,13 @@ def main():
                 err.append(f"boční příbuzný '{s.get('n')}' cituje neexistující zápis '{r}'")
         if not (s.get("t") or "").strip():
             warn.append(f"boční příbuzný '{s.get('n')}' nemá text (t) – na webu bude jen jméno")
+        if s.get("rel", "") not in ("", "sourozenec", "nevlastní sourozenec"):
+            err.append(f"boční příbuzný '{s.get('n')}': rel musí být „sourozenec“, „nevlastní sourozenec“ nebo chybět")
+        if s.get("y") and not re.fullmatch(r"\d{4}", str(s["y"]).strip()):
+            warn.append(f"boční příbuzný '{s.get('n')}': y má být rok narození (např. 1865) – podle něj se řadí sourozenci")
+        if re.match(r"(?i)(nevlastní\s+)?sourozenci\b|děti\b", s.get("n", "")):
+            warn.append(f"boční příbuzný '{s.get('n')}' je souhrnná položka – rozepiš ji na jednotlivé osoby "
+                        f"(každá vlastní dict s rel a y), jinak je web nezařadí mezi sourozence")
     for a, c in SAME.items():
         if c not in P:
             err.append(f"SAME: {a} -> {c}, ale osoba {c} neexistuje")
@@ -369,6 +376,22 @@ def main():
             warn.append(f"CITLIVÉ ({kde}): „…{text[max(0, m.start() - 40):m.end() + 40].strip()}…“ – jde na web; "
                         f"zeptej se uživatele, jestli to tam smí být (reference/soukromi.md); když ano, "
                         f"přidej úryvek textu s tím slovem do web.json „citlive_schvaleno“")
+
+    # příbuzenská slova v ručních textech z pohledu osoby 1 (kořen rodu = pradědeček/prababička); funkci má exportér
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from export_web import relation_warnings, strip_comments
+    except ImportError:   # kontrola.py zkopírovaná bez exportéru (testy)
+        relation_warnings = None
+    if relation_warnings and 1 in P:
+        rucni = [(f"popisu rodu {v[0]} (LINES)", v[1]) for v in LINES.values() if isinstance(v, (tuple, list)) and len(v) == 2]
+        pribehy = os.path.join(DATA, "pribehy")
+        for f in ["zajimavosti.md", "archivni_dotazy.md", "pribeh.md"] + \
+                 (sorted("pribehy/" + x for x in os.listdir(pribehy) if x.endswith(".md")) if os.path.isdir(pribehy) else []):
+            if os.path.exists(os.path.join(DATA, f)):
+                rucni.append((f, strip_comments(open(os.path.join(DATA, f), encoding="utf-8-sig").read())))
+        for kde, text in rucni:
+            warn += [f"příbuzenské slovo {w} (texty se píšou z pohledu osoby 1)" for w in relation_warnings(text, P, kde)]
 
     if not os.path.exists(os.path.join(DATA, "pribeh.md")):
         hlavni = min(LINES) if LINES else 8   # bez LINES rod po meči (otec otce otce)

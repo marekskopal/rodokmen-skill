@@ -13,6 +13,16 @@ const p = people[Astro.params.slug];
 const line = p.line ? lineByK[p.line] : null;
 const recs = [...new Set(p.records)].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
 const path = [...p.path].reverse().filter(Boolean);
+// sourozenci ze SIDE (rel „sourozenec“ / „nevlastní sourozenec“), řazení podle roku narození
+const yearOf = (y) => parseInt(String(y || '').match(/\d{4}/)?.[0] ?? '9999', 10);
+const siblingsOf = (q) => (q?.side ?? []).filter((s) => (s.rel || '').includes('sourozenec'))
+  .sort((a, b) => yearOf(a.y) - yearOf(b.y));
+const siblings = siblingsOf(p);
+// děti u rodičů: dítě v linii + jeho sourozenci, podle roku
+const kids = p.children.flatMap((c) => [{ slug: c, y: yearOf(people[c]?.y) },
+  ...siblingsOf(people[c]).map((s) => ({ name: s.name, rel: s.rel, unsure: s.unsure, y: yearOf(s.y) }))])
+  .sort((a, b) => a.y - b.y);
+const sibLabel = (s) => `${s.name}${s.rel === 'nevlastní sourozenec' ? ' (nevlastní)' : ''}${s.unsure ? ' (?)' : ''}`;
 ---
 <Base title={p.name} description={`${p.name} ${p.years} – ${p.rel}`}>
   <div class="crumbs">
@@ -39,13 +49,14 @@ const path = [...p.path].reverse().filter(Boolean);
       <h3>Rodiče</h3>
       <p>Otec: {p.father ? <PersonLink slug={p.father} /> : <span class="muted">{p.fatherUnknown ? 'neuveden (nemanželské dítě)' : 'zatím neznámý'}</span>}<br />
         Matka: {p.mother ? <PersonLink slug={p.mother} /> : <span class="muted">zatím neznámá</span>}</p>
+      {siblings.length > 0 && <p>Sourozenci: {siblings.map((s, i) => <>{i > 0 && ', '}{sibLabel(s)}</>)}</p>}
       {p.family && <p class="small"><a href={href.family(p.family)}>Rodina, ze které pochází →</a></p>}
     </div>
     {p.child && (
       <div class="card">
         <h3>{p.sex === 'M' ? 'Manželka' : 'Manžel'} a dítě v linii</h3>
         <p>{p.spouse ? <PersonLink slug={p.spouse} /> : <span class="muted">{p.sex === 'F' && people[p.child]?.fatherUnknown ? 'otec dítěte neuveden' : 'neznámý partner'}</span>}<br />
-          {p.children.length > 1 ? 'Děti' : 'Dítě'}: {p.children.map((c, i) => <>{i > 0 && ', '}<PersonLink slug={c} /></>)}</p>
+          {kids.length > 1 ? 'Děti' : 'Dítě'}: {kids.map((c, i) => <>{i > 0 && ', '}{c.slug ? <PersonLink slug={c.slug} /> : <span class="muted">{sibLabel(c)}</span>}</>)}</p>
         {p.ownFamily && <p class="small"><a href={href.family(p.ownFamily)}>Jejich rodina →</a></p>}
       </div>
     )}

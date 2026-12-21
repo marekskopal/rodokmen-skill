@@ -6,6 +6,9 @@ data/mista.json, data/web.json, data/dokumenty.json a markdownové poznámky. Za
 web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public/prihlaseni.html,
 web/nginx.conf, web/apache.htaccess a web/netlify/edge-functions/brana.js.
 
+S proměnnou RODOKMEN_PROGRESS=1 hlásí průběh kopírování obrázků na stderr jako „@progress hotovo celkem“
+(pro nástroje, které export spouštějí, např. rodokmen-sync z rodokmen-web).
+
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
 """
 import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
@@ -114,6 +117,41 @@ def relation(k):
     if g <= 5:
         return "pra" * (g - 2) + base
     return f"{'předek' if male else 'předkyně'} v {g}. generaci ({'pra' * (g - 2)}{base})"
+
+
+REL_WORD = re.compile(r"\b((?:pra)*)(děd|babič|babk)\w*\s+(\w+)(?:\s+(\w+))?", re.I)
+
+
+def same_name(a, b):
+    """Shoda jména i se skloňováním (Jaroslava ~ Jaroslav, Anny ~ Anna, Urbáška ~ Urbášek)."""
+    n = 0
+    while n < min(len(a), len(b)) and a[n].lower() == b[n].lower():
+        n += 1
+    return n >= max(2, len(a) - 2, len(b) - 2)
+
+
+def relation_warnings(text, P, where):
+    """Ručně psané texty (LINES, zajímavosti, příběhy) se snadno napíšou z pohledu toho, kdo rodokmen vede, ne výchozí
+    osoby (č. 1). Porovná „(pra)dědeček/(pra)babička + jméno“ se skutečným vztahem k osobě 1 a vrátí varování.
+    Tvar „Annin dědeček“ (vztah k jiné osobě) přeskočí. Používá i kontrola.py."""
+    out = []
+    named = [(k, p["n"].split()) for k, p in P.items() if isinstance(k, int) and k >= 4 and len(p.get("n", "").split()) >= 2]
+    for m in REL_WORD.finditer(text or ""):
+        if re.search(r"\w(?:in|ův|ova|ovy|ovu|iny|inu|ina)\s+$", text[:m.start()]):
+            continue
+        pra, base, first, last = len(m.group(1)) // 3, m.group(2).lower(), m.group(3), m.group(4) or ""
+        hits = [k for k, n in named if same_name(first, n[0])]
+        full = [k for k, n in named if k in hits and same_name(last, n[-1])]
+        hits = full or hits
+        if hits and not any(gen(k) - 2 == pra and (k % 2 == 0) == base.startswith("děd") for k in hits):
+            out.append(f"„{m.group(0)}“ v {where} – z pohledu výchozí osoby ({P[1]['n']}) je to "
+                       + " / ".join(f"{relation(k)} {P[k]['n']}" for k in hits[:4]))
+    return out
+
+
+def check_relation_words(text, P, where):
+    for w in relation_warnings(text, P, where):
+        print(f"POZOR: {w}", file=sys.stderr)
 
 
 def placeholder(p):
@@ -233,6 +271,8 @@ def main():
     P, LINES, SIDE, ISSUES = ns["P"], ns["LINES"], ns["SIDE"], ns["ISSUES"]
     if 1 not in P:
         sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
+    for k, (name, desc) in LINES.items():
+        check_relation_words(desc, P, f"popisu rodu {name} (LINES)")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
     cfg = jload("web.json", {})
     login = cfg.get("prihlaseni") or {}
@@ -287,7 +327,8 @@ def main():
             fatherUnknown=(2 * k in P and placeholder(P[2 * k])), motherUnknown=(2 * k + 1 in P and placeholder(P[2 * k + 1])),
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
-            side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
+            side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs],
+                       rel=s.get("rel", ""), y=str(s.get("y", "")), unsure=bool(s.get("nejisty"))) for s in SIDE if s["k"] == k],
             docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
@@ -400,8 +441,12 @@ def main():
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
+        if src != "research_log.md":
+            check_relation_words(strip_comments(text), P, src)
         write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
     story = os.path.join(DATA, "pribeh.md")
+    if has_story:
+        check_relation_words(strip_comments(open(story, encoding="utf-8-sig").read()), P, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
 
     hrefs = os.path.join(gen_dir, "fan_hrefs.json")
@@ -414,10 +459,16 @@ def main():
     copied = 0
     zv = os.path.join(DATA, "zvyrazneni.json")
     hl_mtime = os.path.getmtime(zv) if os.path.exists(zv) else 0
+    img_keys = list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else [])
+    progress = os.environ.get("RODOKMEN_PROGRESS") == "1"   # pro site/bin/build-data.sh: „@progress hotovo celkem“ na stderr
+    done = 0
     for sub, src_dir in (("img", VYREZY), ("zdroje", ZDROJE)):
         dst_dir = os.path.join(WEB, "public", sub)
         os.makedirs(dst_dir, exist_ok=True)
-        for key in list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
+        for key in img_keys:
+            if progress:
+                print(f"@progress {done} {2 * len(img_keys)}", file=sys.stderr, flush=True)
+            done += 1
             src = os.path.join(src_dir, key + ".jpg")
             dst = os.path.join(dst_dir, key + ".jpg")
             if not os.path.exists(src):
