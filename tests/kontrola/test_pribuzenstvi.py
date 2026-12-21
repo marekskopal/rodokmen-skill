@@ -63,8 +63,10 @@ out = kontrola({}, side=[dict(k=4, n="Eva Malá (1961)", t="", r=[], rel="manže
 check("SIDE: volný vztah (manželka) bez hlášení o rel", "rel" not in out.replace("kontrola", ""), out)
 out = kontrola({}, side=[dict(k=4, n="Sourozenci Josefa", t="Marie, Karel", r=[])])
 check("SIDE: souhrnná položka „Sourozenci …“ = upozornění", "souhrnná položka" in out, out)
-out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sourozenec", y="asi 1962")])
-check("SIDE: y není rok = upozornění", "y má být rok" in out, out)
+out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sourozenec", y="? – ?")])
+check("SIDE: y bez roku = upozornění", "y bez roku" in out, out)
+out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sourozenec", y="asi 1962 – 2001")])
+check("SIDE: y jako rozpětí s rokem projde", "y bez roku" not in out, out)
 out = kontrola({}, side=[dict(k=4, n="Marie Nováková (1962)", t="sestra", r=[], rel="sourozenec", y=1962, nejisty=True)])
 check("SIDE: správná položka bez hlášení", "boční příbuzný" not in out, out)
 

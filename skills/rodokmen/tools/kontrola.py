@@ -79,8 +79,9 @@ def main():
         if re.search(r"\b(bratr|sestra)\b", rel) and "sourozenec" not in rel:
             warn.append(f"boční příbuzný '{s.get('n')}': rel „{rel}“ – web řadí mezi sourozence jen rel se slovem "
                         f"„sourozenec“ (např. „nevlastní sourozenec“); pohlaví je poznat ze jména")
-        if s.get("y") and not re.fullmatch(r"\d{4}", str(s["y"]).strip()):
-            warn.append(f"boční příbuzný '{s.get('n')}': y má být rok narození (např. 1865) – podle něj se řadí sourozenci")
+        if s.get("y") and not re.search(r"\d{4}", str(s["y"])):
+            warn.append(f"boční příbuzný '{s.get('n')}': y bez roku („{s['y']}“) – sourozenci se řadí podle prvního roku v y "
+                        f"(rok narození, např. 1865 nebo „asi 1865 – 1920“)")
         if re.match(r"(?i)(nevlastní\s+)?sourozenci\b|děti\b", s.get("n", "")):
             warn.append(f"boční příbuzný '{s.get('n')}' je souhrnná položka – rozepiš ji na jednotlivé osoby "
                         f"(každá vlastní dict s rel a y), jinak je web nezařadí mezi sourozence")

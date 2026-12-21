@@ -49,7 +49,7 @@ P = {
 - `SIDE` – sourozenci a další příbuzní: `dict(k=<číslo předka>, n="Josef Novák (1865–1920)", t="text", r=[klíče],
   rel="sourozenec", y=1865)`. `rel` = vztah k předkovi: `"sourozenec"`, `"nevlastní sourozenec"` (web je řadí mezi sourozence – každé `rel` se slovem
   „sourozenec“), jinak volně („manželka (1. manželství)“, „otčím“; web ho ukáže u karty), `y` = rok
-  narození (řazení), `nejisty=True`, když příbuznost není jistá. Sourozence web ukáže v kartě osoby v řádku
+  narození nebo rozpětí („asi 1865 – 1920“; řadí se podle prvního roku), `nejisty=True`, když příbuznost není jistá. Sourozence web ukáže v kartě osoby v řádku
   „Sourozenci“ a u rodičů mezi dětmi. Každý sourozenec je vlastní položka – souhrn „Sourozenci: Jan, Marie…“ web
   nezařadí (kontrola na něj upozorní).
 - `ISSUES` – dvojice `("Otázka", "Vyřešeno: … / Hypotéza: … / Otevřené: …")` → stránka „Co hledáme“ (vyřešené se skryjí).
