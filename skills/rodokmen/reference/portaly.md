@@ -390,12 +390,17 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - **Chyba se ukáže jen v konzoli** („Tile failed to load … 503“), stránka nic nehlásí – po každém přiblížení zkontroluj
   konzoli nebo síťové požadavky prohlížeče.
 - Nezobrazuj celou stránku v plném rozlišení (velké okno) – stovky dlaždic naráz a MZA vrací 503. Archiv zatěžuje
-  hlavně počet přiblížení: přibližuj spíš po polovinách dvoustrany než po čtvrtinách či osminách. Tempo u MZA aspoň
-  **15 s** mezi snímky, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které opravdu čteš. Když
+  hlavně počet přiblížení: přibližuj spíš po polovinách dvoustrany než po čtvrtinách či osminách. Tempo u MZA
+  **5–10 s** mezi snímky (i přiblíženími, která stahují nové dlaždice), výslovným krokem čekání (SKILL.md, Šetrně
+  k archivům), jen stránky, které opravdu čteš. Když
   ověření nepustí nebo MZA hlásí chybu (kromě 503 – postup níže), skonči a řekni to uživateli.
-- **Limit: počítej jen s 10–15 snímky denně.** Limit je na IP adresu – sdílí ho všichni ve stejné síti a platí i pro
-  běžný prohlížeč uživatele; každé přiblížení se počítá (stahuje nové dlaždice). Než začneš, vyber s uživatelem snímky,
-  které opravdu potřebuješ (rejstřík, odhad snímku podle let), a do limitu se vejdi.
+- **Limit není pevné číslo – končí se až při skutečné chybě.** Ze zkušenosti (11–12/2026, Playwright i Claude in
+  Chrome, tempo 5–10 s) projde za den **asi 200–300 snímků** včetně přiblížení bez jediné chyby; MZA počítá klouzavě
+  zhruba za 24 hodin, takže po těžkém dni může 503 přijít už po pár snímcích (rozptyl 15–300). Preventivně nekonči
+  podle počtu – sleduj konzoli a skonči, až přijde chyba (403/429/bílý snímek hned, 503 po odstupu níže). Limit je
+  na IP adresu – sdílí ho všichni ve stejné síti a platí i pro běžný prohlížeč uživatele; každé přiblížení se počítá
+  (stahuje nové dlaždice). Snímky vybírej rozumně (rejstřík, odhad snímku podle let), počet snímků za den si zapisuj
+  do deníku – je to podklad pro zpřesnění limitu.
 - **Blokace snímků (403/429):** stránka i ověření projdou, ale snímek zůstane bílý a dlaždice vrací 403 nebo 429.
   **Není to pomalé načítání – okamžitě přestaň**, nezkoušej znovu a řekni to uživateli. MZA počítá za delší dobu:
   blokace může přijít hned na první snímek i po dni klidu. Pauza aspoň celý den, pak zkus nejvýš jeden snímek.
@@ -408,7 +413,7 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   jít o krátkodobé přetížení. Postupuj s odstupem: pauza 5 min (časovačem, ne odhadem) a zkus **jeden** snímek;
   při dalším 503 pauza 10, 20, 40 a 60 min. Teprve 503 po hodinové pauze znamená konec do druhého dne
   (`slusne.py zastav www.mza.cz "503"`). Každé 503 zapiš do deníku s časem a počtem snímků toho dne. Během pauzy
-  na MZA nic jiného nezkoušej.
+  můžeš pracovat na **sčítacích operátech** (mají oddělený limit, níže) – a naopak.
 - Trvalý odkaz = adresa v prohlížeči `…/matrika/detail/<id>?image=<soubor>.jp2` (soubor končí číslem snímku × 10:
   snímek 16 → `…-00160.jp2`). Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4).
 - Doména actapublica.eu MZA nepatří (MZA to potvrdila) – nepoužívej ji, jen www.mza.cz/actapublica. Když MZA nejde
@@ -423,8 +428,10 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Přes kolonky bývají přeložené lístky (kontrolní lístky, úřední výpisy) – sousední snímek bývá stejný arch bez nich.
   **Sčítání 1890** mívá u archů přiložené **výpisy z matrik** („Ke sčítání lidu: bez kolku a poplatku“) s přesným
   místem narození (i dvůr, samota) a farou, která výpis vydala – rozlousknou mrtvý bod s neznámým rodištěm.
-  Sčítací operáty mají vlastní obrazový server (`/iipsrv/`, matriky `/iip-srv/`) a podle zkušenosti oddělený limit;
-  brzda ale zastavuje celé www.mza.cz – po blokaci nech MZA ten den být celé.
+  Sčítací operáty mají vlastní obrazový server (`/iipsrv/`, matriky `/iip-srv/`) a **oddělený limit** (ověřeno
+  24. 11. 2026: po 503 na matrikách se sčítací arch hned načetl bez chyby). Při 503 na matrikách proto můžeš ten den
+  pokračovat ve sčítání a naopak. Brzda `slusne.py` rozlišuje jen host www.mza.cz – po `zastav` kvůli matrikám ji
+  pro sčítání nepoužívej, prohlížeč brzdou neprochází. Při 403/429 (skutečná blokace) nech celé MZA ten den být.
 
 ## Pražské policejní přihlášky 1850–1914 (Národní archiv) – `tools/policie_prihlasky.py`
 - Karty pražských rodin: hlava rodiny, manželka s rokem a místem narození, děti s roky, adresy, někdy místo sňatku.

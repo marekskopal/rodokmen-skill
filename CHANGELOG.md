@@ -9,6 +9,9 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 ## 0.12.3-ms.2 – 21. 12. 2026
 
 **Návody**
+- **MZA Brno – limity podle zkušenosti forku:** tempo 5–10 s místo 15 s; místo pevných 10–15 snímků denně se končí
+  až při skutečné chybě (za den běžně projde 200–300 snímků, MZA počítá klouzavě za ~24 h). Sčítací operáty mají
+  oddělený limit – při 503 na matrikách lze pokračovat ve sčítání a naopak.
 - **MZA Brno:** chyba 503 (přetížení) v prohlížeči se řeší postupným odstupem 5 → 10 → 20 → 40 → 60 minut s jedním
   zkušebním snímkem, konec dne až po 503 i po hodinové pauze; 403, 429 a bílý snímek dál znamenají okamžitý konec.
   Chyba se ukáže jen v konzoli – kontrolovat po každém přiblížení.
