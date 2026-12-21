@@ -72,7 +72,8 @@ P = {
   "odkaz": "https://aron.vychodoceskearchivy.cz/apu/…/dao/…/file/…"}]
 ```
 - `klic`: malá písmena bez diakritiky, `obec_druh_kdo_rok` (druh: krest, snatek, umrti, index, scitani…). Je to i název obrázku.
-- `druh`: N, O, Z, I (index/rejstřík), S (sčítání), J (jiný pramen).
+- `druh`: N, O, Z, I (index/rejstřík), S (sčítání – jeden zápis na sčítací arch, klíč v `r` všech členů domácnosti;
+  vzor přepisu v `scitani.md`), J (jiný pramen).
 - `datum` jako v češtině („14. 2. 1890“, „3/1867“, „1797“) – web podle něj řadí.
 - `shrnuti` je souhrn, ne přepis. **Převzatý výzkum bez snímku:** souhrn nedávej do `orig` v `prepisy.json`, nevyráběj
   výřez ani rámeček a poznamenej, že podklad chybí; `kontrola.py` ho má dál hlásit.
@@ -82,6 +83,31 @@ P = {
 "popis": "obce", "url": "odkaz na svazek"}}` – u ARON zapisuje `aron_img.py <apu> svazek`.
 Nepovinně `"roky": {"N": "1880–1900"}` – roky knihy z katalogu archivu (N, O, Z). `sdileni.py` je pošle do Mapy
 matrik, aby kniha byla k nalezení pro celý rozsah; bez nich vezme rozsah z názvu svazku, má-li jeden druh a jeden rozsah.
+
+## Společné přehledy far a knih (mimo projekt)
+`~/.rodokmen_sdilene/fary.json` a `knihy.json` sdílí všechny projekty na počítači; když je nástroj poprvé založí, řekni to uživateli.
+Patří do nich **jen fakta o vsích, farách a knihách, žádná jména předků**. Celé je nečti, používej `tools/fary.py`
+a `tools/knihy.py`; `zapis` údaje slučuje s dřívějšími.
+
+`fary.py zapis <ves> pracovni/x.json` – kam ves v kterém období patřila (jedno období, nebo seznam `[…]`; mohou se
+překrývat, pak hledej v obou farách):
+```json
+{"od": 1700, "do": 1801, "fara": "Stará Fara", "archiv": "MZA Brno",
+ "dostupne": {"N": [[1700, 1801]], "Z": [[1700, 1767], [1784, 1801]], "iN": [[1747, 1784]]},
+ "knihy": ["kn. 1234 N 1766–1784 (id 5678, 103 sn.)"], "zdroj": "katalog MZA (1. 1. 2027)", "overeno": "katalog"}
+```
+- `dostupne` = roky, za které jsou knihy **online**: `N`, `O`, `Z`, rejstříky `iN`, `iO`, `iZ`.
+- `overeno`: `katalog`, `web`, `literatura`, `snímek` (viděno přímo v knize) – stejně u knih.
+
+`knihy.py zapis <klíč> pracovni/x.json` – co se zjistilo listováním; klíč `<archiv>_<id knihy na portálu>` (`mza_5678`,
+`aron_<8 znaků UUID>`, `pf_…`):
+```json
+{"archiv": "MZA Brno", "fara": "Stará Fara", "druh": "N", "roky": "1766–1784", "url": "https://…/detail/5678", "snimky": 103,
+ "rejstrik": "mza_5690", "mapa": [[5, "1766"], [81, "Horní Ves 1780–1784"]], "folia": [[10, "5r"], [30, "15r"]],
+ "chybi": ["1770 leden–březen"], "pismo": "kurent", "tipy": ["ves psaná německy Oberdorf"], "overeno": "snímek"}
+```
+- `rejstrik`: klíč karty rejstříku nebo text („v knize, sn. 210–230“). `mapa`: [snímek, co tam začíná]. `folia`: [snímek,
+  folio], strany s `"pagina": true`.
 
 ## `prepisy.json`
 `{"<klic>": {"orig": "[Datum] 14. února 1890\n[Dům] 112\n[Otec] …", "cs": "Český překlad celou větou…"}}`
