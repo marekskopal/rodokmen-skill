@@ -74,7 +74,7 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
 - **Maďarský název obce nenapárovaný** – ves „na Slovensku neexistuje“; najdi ji v Helységnévtáru.
 - **Kmotr považovaný za příbuzného, výměnkář za otce** – viz výše.
 - **Místo narození vojáka zaměněné za domovskou obec.**
-- **Židovská příjmení:** povinná od 1787, dřív jen otcovská jména (patronymika). Familiantské knihy.
+- **Židovská příjmení:** povinná od 1787, dřív jen otcovská jména (patronymika). Familiantské knihy (`zayt.py`, `portaly.md`).
 - **Konvertita:** dřívější totožnost zmizí; křest dospělého mívá poznámku o konverzi → hledej v židovské matrice.
 - **Evangelík hledaný jen v evangelické matrice:** i po toleranci zapisoval narození, sňatky a úmrtí nekatolíků
   zhruba do roku 1849 i katolický farář – zkus obě.
@@ -96,8 +96,8 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
   → 2. gruntovní knihy panství → 3. sirotčí knihy, svatební smlouvy → 4. tereziánský katastr (1713–57) → 5. soupis
   poddaných 1651, berní rula 1654 (Morava: lánové rejstříky 1669–79). Spojuje **grunt/dům a posloupnost držitelů**.
   U sedláků se zachovanými gruntovními knihami je reálné dno **kolem roku 1650**.
-- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), u mužů
-  vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
+- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), po 1857
+  sčítání lidu (`scitani.md`), u mužů vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
 - **Nemanželské dítě:** legitimace na okraji → pozdější sňatek matky → kmotři → soudní spis o otcovství →
   gruntovní kniha. Spojuje matka a dům dítěte.
 - **Odešel do Vídně:** vídeňská farnost → policejní přihlášky: pro narozené před 1897 sbírka „Austria, Vienna,
@@ -141,6 +141,7 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš do `archiv
 - **Sčítání 1869** na FamilySearch („Slovakia, Census, 1869“): celé domácnosti s roky a místy narození, náboženstvím
   a povoláním; jen snímky bez jmenného rejstříku a jen z archivů Bytča, Banská Bystrica a Nitra. Dobrá náhrada za
   neindexované matriky.
+- **Sčítání 1930** na Slovakianě: celé Slovensko, domácnosti s daty narození a sňatku (`portaly.md` → Slovakiana).
 - **Matriční úřad:** dokud je kniha na úřadě (100 let od posledního zápisu), výpis dostane jen osoba, které se zápis
   týká, nebo člen rodiny (manžel, rodiče, děti, vnuci, pravnuci, prapravnuci, sourozenci a jejich děti) – bez ohledu
   na stáří zápisu (zákon 154/1994 Z. z., § 18). Doslovný výpis jen pro úřady; soukromá osoba může v přítomnosti
@@ -205,6 +206,7 @@ nemanželský původ, příčina smrti) u nedávno zemřelých nezveřejňuj –
 | 1785–89 | josefský katastr | majitelé pozemků po obcích (ne po domech) – Národní archiv (Čechy), MZA (Morava), jen badatelna |
 | 1820 | kmenové listy vojáků (Grundbuchblätter) | osobní list s civilním povoláním, sňatkem a dětmi |
 | 1850 | konec panství, vznik okresních hejtmanství a soudních okresů | pozemkové a sirotčí záznamy přecházejí z fondů velkostatků do soudních fondů |
+| 1857–1921 | sčítání lidu (1857, 1869, 1880, 1890, 1900, 1910, 1921) | celé domácnosti po domech – `scitani.md` |
 | 1871 | nové pozemkové knihy u soudů | do 1950/64 u katastrálních úřadů, jen badatelna |
 | 1895 | civilní matriky v Uhrách (i Slovensko) | souběžná státní řada, církevní knihy pokračují |
 | 1914–18 | seznamy ztrát, kartotéky ztrát | hlavní náhrada za ztracené kmenové listy |

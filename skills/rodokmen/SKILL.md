@@ -16,8 +16,8 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 **Složka tohoto skillu** (dále `SKILL_DIR`) je ta, kterou ti systém ukázal při načtení skillu („Base directory“).
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
-(spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import stromu), `pribehy.md`,
-`web.md`, `soukromi.md`.
+(spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `scitani.md` (sčítání lidu 1857–1921), `data.md`
+(formát dat, import stromu), `pribehy.md`, `web.md`, `soukromi.md`.
 
 ## Jak mluvit s uživatelem
 - **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
@@ -93,15 +93,25 @@ Základní smyčka pro každou osobu:
    sňatek rodičů, rejstříky), a chybějící zápis dej do `archivni_dotazy.md`.
 2. **Ověř přístupnost**: matriky jsou v archivu až po uplynutí lhůty od *posledního* zápisu ve svazku (narození 100 let,
    sňatky i úmrtí 75; `matriky.md` → Lhůty). Mladší údaje jsou na matričním úřadě – zápis starší lhůty tam
-   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`.
-3. **Najdi svazek**: nejdřív se zeptej sdílené mapy a indexu – `python3 -I tools/sdileni.py najdi "Obec" rok N`
-   (kde v knize začíná rok či ves, kolik zápisů už někdo přečetl; `reference/sdileni.md`) a podle jména
-   `sdileni.py hledej "Příjmení"` (osoby projektu naráz: `sdileni.py shody`). Jinak podle obce → farnost → archiv. ARON: `python3 -I tools/aron_search.py "Obec"`, SOA Plzeň:
-   `python3 -I tools/portafontium.py obec "Obec"`, Praha: `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno a SOA Třeboň
-   jen v prohlížeči, ostatní v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku
-   rejstřík, začni jím.
+   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`. Narození
+   po ~1910 a celou domácnost často ukáže sčítání lidu 1921 – znáš-li obec a dům, zkus ho dřív (`reference/scitani.md`).
+3. **Zjisti, kde se ves tehdy zapisovala, a najdi svazek.** Ves mívá v různých dobách různé fary (mateřská fara do 1784,
+   nové fary v 19. století) a po přefaření se může roky zapisovat ještě ve staré. Začni `python3 -I tools/fary.py hledej
+   <ves>` (společný přehled všech projektů; „PŘEKRYV“ = hledej v obou farách). Když tam ves nebo období chybí, hledej
+   v katalogu archivu podle **vsi**, ne podle fary, a projdi **všechny stránky výsledků** (MZA: `fary.py mza <ves>`);
+   jinak web (Wikipedie, stránky obce) a zjištění zapiš `fary.py zapis` (`data.md`). Když se zápis dvakrát nenajde, vrať se
+   k otázce, kde jinde se ves mohla zapisovat, a nepouštěj další kolo listování.
+   Pak se zeptej sdílené mapy a indexu: `python3 -I tools/sdileni.py najdi "Obec" rok N` (kde v knize začíná rok či ves,
+   kolik zápisů už někdo přečetl; `reference/sdileni.md`), podle jména `sdileni.py hledej "Příjmení"` (osoby projektu
+   naráz: `sdileni.py shody`).
+   Katalogy: ARON `python3 -I tools/aron_search.py "Obec"`, SOA Plzeň `python3 -I tools/portafontium.py obec "Obec"`, Praha
+   `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno a SOA Třeboň jen v prohlížeči, ostatní
+   v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku rejstřík, začni jím.
 4. **Stáhni snímek** do `pracovni/<svazek>/` a nech ho tam – před dalším stažením se podívej, jestli ho už nemáš.
    Najdi zápis, **přečti ho sám ze snímku** (přiblíž si výřez v plném rozlišení).
+   **Pomůcky ke knize:** před otevřením `python3 -I tools/knihy.py ukaz <klíč>` (např. `mza_6018`, nebo `hledej <fara>`)
+   ukáže rejstřík, na kterém snímku začíná který rok nebo ves, a přepočet folia. Co o knize zjistíš ty nebo pomocník,
+   hned doplň `knihy.py zapis <klíč> pracovni/x.json` (`data.md`) – poslouží všem projektům.
 5. **Zapiš nález** (vždy všech 6 kroků, i když to zdržuje):
    1. svazek do `data/svazky.json` (ARON: `python3 -I tools/aron_img.py <apu> svazek`, jinak `tools/zapis.py svazky`),
    2. zápis do `data/zaznamy.json` (klíč = popisný název, např. `holice_krest_jan_novak_1890`; odkaz na snímek) přes `tools/zapis.py`,
@@ -141,6 +151,7 @@ Pravidla, která chrání kvalitu:
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
 - **Ztotožnění míst ověř** podle panství/kraje v zápisu (německé „Langenau“ je v Čechách několikrát – rozhodne
   „bey Hohenelbe“ = u Vrchlabí).
+- **Sčítání lidu 1857–1921** ukáže, kdo spolu v domě bydlel a odkud přišel (`reference/scitani.md`).
 - U úředníků, vojáků, lékařů, učitelů, farářů zkus noviny a ročenky (`portaly.md` → Noviny); pro 17. století soupis
   poddaných 1651, berní rulu a gruntovní knihy (`portaly.md` → Starší prameny) – matriky před ~1650 skoro nejsou.
 - **Když matrika nestačí** (původ přistěhovalce či vojáka, chybějící rodiče, mlynář, svobodník): `portaly.md` → Starší prameny.
@@ -196,7 +207,8 @@ tolik neubývají.
   pasti z `reference/matriky.md` a pravidla brzdy (síť jen přes `tools/slusne.py`, při hlášce „zastavený“ skončit
   a ohlásit). Ať u každého prošlého snímku napíše, co na něm skutečně přečetl (rok, první jméno), a zmíní i zjevně
   související výskyty. Rejstřík ať čte po sloupcích (`mapa_knihy.py … --sloupce`, `reference/matriky.md` → Čtení
-  písma) – jeho „v rejstříku není“ bez toho neber jako výsledek.
+  písma) – jeho „v rejstříku není“ bez toho neber jako výsledek. Výsledky
+  hledání v katalogu ať čte do poslední stránky. Dej mu kartu knihy (`knihy.py ukaz <klíč>`) a chtěj zpět, co se do ní má doplnit.
 - Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Zapisuješ ty; výstupy nemaž, dokud nejsou vytěžené.
 - **Záporný výsledek pomocníka („prošel jsem snímky 20–60, není tam“) není hotový výsledek** – chybné „není“ schová
   předka natrvalo. Přijmi ho jen s dokladem: u každého snímku první a poslední jméno a rozsah dat, čtené ve zvětšení
@@ -291,11 +303,15 @@ místo, jinak archiv zablokuje požadavky.
 | `ahmp_search.sh`, `ahmp_scan.py` | matriky Prahy (AHMP) – jen do 30. 11. 2026, pak prohlížeč (`portaly.md`) |
 | `ahmp_odkaz.py` | převod starých odkazů AHMP (`permalink?xid=…&scan=…`) na nový tvar `permalink/<kniha>/<uuid snímku>` podle mapy |
 | `policie_prihlasky.py` | pražské policejní přihlášky 1850–1914 |
+| `obeti.py`, `arolsen.py`, `mauthausen.py` | oběti 2. světové války (holocaust.cz, Arolsen, Mauthausen); první dva chtějí **souhlas uživatele** (`portaly.md` → Oběti) |
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
+| `cintoriny.py` | hroby na slovenských hřbitovech (cintoriny.sk) |
+| `zayt.py` | židovské matriky a familiantské knihy (zayt.org) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko, Bavorsko, Polsko…) |
 | `hroby.py`, `valecne_hroby.py` | hřbitovní pasporty GisOnline (zemřelí 20. století se spolupohřbenými); válečné hroby, pomníky a padlí 1. světové války (MO) – `portaly.md` → Hroby |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české – NK, MZK, ČDK; `ocr` = text stránky) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
+| `fary.py`, `knihy.py` | společné přehledy: ves → fara → archiv s dostupnými roky; pomůcky ke knihám (`data.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `cache.py` | sdílená mezipaměť snímků; uložení snímku z prohlížeče |
 | `ged_import.py`, `ftb_export.py` | rodinný strom (GEDCOM, záloha MyHeritage); `--ged-id` vazba osob na strom (`ged`, `uid`) – `data.md` |
@@ -306,6 +322,7 @@ místo, jinak archiv zablokuje požadavky.
 | `rozbal.py` | rozbalení ZIPu s českými názvy z Windows (CP852) |
 | `magick_gm.py` | náhrada `magick` přes GraphicsMagick – nástroje ji použijí samy, když chybí ImageMagick |
 | `mista.py` | místa pro mapu (OpenStreetMap) |
+| `brno_encyklopedie.py` | Encyklopedie dějin města Brna: adresy, povolání, hroby |
 | `napady.py` | náměty na zajímavosti z dat |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
