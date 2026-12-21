@@ -1,10 +1,28 @@
 # Co je nového
 
 Změny ve skillu rodokmen, nejnovější verze nahoře. Každá verze má na GitHubu i
-[vydání (Releases)](https://github.com/sarsonj/rodokmen-skill/releases) – kdo chce dostávat upozornění,
+[vydání (Releases)](https://github.com/marekskopal/rodokmen-skill/releases) – kdo chce dostávat upozornění,
 dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
+
+## 0.12.3-ms.1 – 21. 12. 2026
+
+První vydání forku marekskopal/rodokmen-skill – vychází z 0.12.3 originálu.
+
+**Nové**
+- **Příběhy dalších rodů:** vedle hlavního příběhu (`data/pribeh.md`) může mít každý rod vlastní příběh
+  v `data/pribehy/<adresa rodu>.md`. Web ho ukáže na `/pribehy/<rod>/`, pod hlavním příběhem, na úvodu a na stránce
+  rodu; export hlídá odkazy a přeskočí soubor, který není rod. Ukázka má příběh Kučerových.
+- **Sourozenci na webu:** položky `SIDE` mohou mít `rel` („sourozenec“ / „nevlastní sourozenec“), `y` (rok narození)
+  a `nejisty`. Karta osoby ukazuje řádek „Sourozenci“ a u rodičů všechny děti seřazené podle roku.
+- **Kontrola příbuzenských slov:** export i `kontrola.py` upozorní, když v popisu rodu, zajímavostech nebo příběhu
+  stojí „dědeček Jan Novák“, ale z pohledu výchozí osoby (č. 1) je to pradědeček.
+- `kontrola.py` hlídá i položky `SIDE` (neznámé `rel`, `y` není rok, souhrnná položka „Sourozenci …“).
+- `RODOKMEN_PROGRESS=1` – export hlásí průběh kopírování obrázků (pro rodokmen-sync z rodokmen-web).
+
+**Fork**
+- Verze `X.Y.Z-ms.N`; kontrola nových verzí (`verze.py`) se ptá na vydání forku.
 
 ## 0.12.3 – 9. 12. 2026
 
