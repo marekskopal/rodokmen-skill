@@ -1,0 +1,56 @@
+---
+// Kulatá výročí (50, 100, 150 … let) narození, sňatků a úmrtí předků v aktuálním měsíci – nebo v nejbližším dalším
+// měsíci, kde nějaké jsou. Web je statický, proto se počítají až v prohlížeči podle dnešního data; data (z faktů
+// osob „* 14. 2. 1890 …“, „× …“, „† …“) se vloží do stránky. Události známé jen rokem jsou výročí roku.
+import { people, href } from '../lib/data.js';
+const KIND = { '*': 'narození', '×': 'sňatek', '†': 'úmrtí' };
+const events = [];
+for (const p of Object.values(people)) {
+  if (p.k <= 1) continue;
+  for (const f of p.facts) {
+    const m = f.match(/^([*×†])\s*(?:(\d{1,2})\.\s*(\d{1,2})\.\s*)?(?:asi\s+|≈\s*)?(\d{4})\b/);
+    if (!m) continue;
+    events.push({ k: KIND[m[1]], d: m[2] ? +m[2] : 0, m: m[3] ? +m[3] : 0, y: +m[4], n: p.name, h: href.person(p.slug) });
+  }
+}
+---
+{events.length > 0 && (
+  <section id="vyroci" hidden>
+    <h2>Výročí</h2>
+    <ul class="anniv" id="vyroci-mesic"></ul>
+    <p class="small muted" id="vyroci-rok"></p>
+  </section>
+)}
+<script type="application/json" id="vyroci-data" set:html={JSON.stringify(events)}></script>
+<script>
+  const el = document.getElementById('vyroci-data');
+  const box = document.getElementById('vyroci');
+  if (el && box) {
+    const events = JSON.parse(el.textContent || '[]');
+    const now = new Date();
+    const year = now.getFullYear();
+    const MONTHS = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+    const MONTH_NAMES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    const round = (e) => year - e.y > 0 && (year - e.y) % 50 === 0;
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    let month = null;
+    for (let i = 0; i < 12 && month === null; i++) {
+      const m = ((now.getMonth() + i) % 12) + 1;
+      if (events.some((e) => e.m === m && round(e))) month = m;
+    }
+    const list = document.getElementById('vyroci-mesic');
+    if (month !== null) {
+      const hits = events.filter((e) => e.m === month && round(e)).sort((a, b) => a.d - b.d || a.y - b.y);
+      const title = month === now.getMonth() + 1 ? 'tento měsíc' : MONTH_NAMES[month - 1];
+      list.insertAdjacentHTML('beforebegin', `<p class="small muted">Kulatá výročí – ${title}:</p>`);
+      list.innerHTML = hits.map((e) => `<li><strong>${e.d}. ${MONTHS[month - 1]}</strong> – ${year - e.y} let od ${
+        { narození: 'narození', sňatek: 'sňatku', úmrtí: 'úmrtí' }[e.k]}: <a href="${e.h}">${esc(e.n)}</a> (${e.y})</li>`).join('');
+    }
+    const yearOnly = events.filter((e) => !e.m && round(e)).sort((a, b) => a.y - b.y);
+    if (yearOnly.length) {
+      document.getElementById('vyroci-rok').innerHTML = `Výročí roku ${year}: ` + yearOnly.slice(0, 12).map((e) =>
+        `<a href="${e.h}">${esc(e.n)}</a> (${e.k} ${e.y}, ${year - e.y} let)`).join(' · ') + (yearOnly.length > 12 ? ' …' : '');
+    }
+    if (month !== null || yearOnly.length) box.hidden = false;
+  }
+</script>

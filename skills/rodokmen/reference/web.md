@@ -152,6 +152,10 @@ zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_
   v prohlížeči a ten to přes obyčejné http (mimo localhost) nedovolí – přihlášení by nefungovalo.
 - CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
 
+**Výročí na úvodní stránce:** web sám ukáže kulatá výročí (50, 100, 150 … let) narození, sňatků a úmrtí předků
+v aktuálním měsíci (nebo nejbližším dalším) podle faktů `* / × / †` s datem; počítá je prohlížeč podle dnešního data,
+takže se mění i bez nového nasazení. Události známé jen rokem jsou „výročí roku“.
+
 ## Alternativa: rodokmen-web (soukromý web na PHP / Dockeru)
 [marekskopal/rodokmen-web](https://github.com/marekskopal/rodokmen-web) je samostatný open-source web pro data z tohoto
 skillu – pro ty, kdo chtějí web hostovat sami (PHP server nebo Docker) a mít vše za heslem včetně snímků a fotek.

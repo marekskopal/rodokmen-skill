@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { stats, lines, href, config, linesTitle, stories } from '../lib/data.js';
 import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
+import Anniversaries from '../components/Anniversaries.astro';
 import site from '../data/site.json';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
 const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
@@ -45,6 +46,8 @@ const cards = config.zajimavosti_na_uvodu ?? [];
     <div><strong>{stats.generations}</strong>generací</div>
     <div><strong>{stats.records}</strong>matričních zápisů</div>
   </div>
+
+  <Anniversaries />
 
   {cards.length > 0 && (
     <>
