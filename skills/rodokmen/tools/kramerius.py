@@ -2,7 +2,7 @@
 """Hledání v plném textu digitálních knihoven Kramerius (noviny, ročenky, adresáře) a čtení OCR stránky.
 
 Použití:
-  kramerius.py 'DOTAZ' [počet] [--knihovna nkp|mzk|cdk] [--v-dile <uuid díla>] [--verejne]
+  kramerius.py 'DOTAZ' [počet] [--knihovna nkp|mzk|cdk] [--v-dile <uuid díla>] [--verejna]
       hledá v OCR stránek; DOTAZ je dotaz Solr nad polem text_ocr, např.
       kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1860 TO 1920]'            (NK ČR, API v5)
       kramerius.py 'text_ocr:(Novák)' --knihovna mzk --v-dile uuid:…               (MZK, jen v jednom díle)
@@ -12,7 +12,8 @@ Použití:
   kramerius.py ocr <uuid stránky> [--knihovna mzk|cdk|nkp]
       vypíše OCR text jedné stránky (i u děl „private“, kde hledání úryvky nevrací – u některých je ale 403)
 
---verejne = jen veřejně přístupná díla. Úryvky (zvýraznění) API v7 vrací jen u veřejných děl; diakritiku piš normálně, nástroj ji zakóduje.
+Ukáže i neveřejná díla a označí je NEVEŘEJNÉ (úryvek je stopa, celý text server obvykle nevydá).
+--verejna = jen veřejně přístupná díla. Úryvky (zvýraznění) API v7 vrací jen u veřejných děl; diakritiku piš normálně, nástroj ji zakóduje.
 Díla jen pro přihlášené (DNNT) nástroj nepřečte – ať je uživatel otevře v prohlížeči (reference/portaly.md → Noviny).
 Dotazy jdou přes brzdu tools/slusne.py.
 """
@@ -55,8 +56,10 @@ def main():
     args = sys.argv[1:]
     knihovna = volba(args, "--knihovna", "nkp")
     dilo = volba(args, "--v-dile")
-    verejne = "--verejne" in args
-    args = [a for a in args if a != "--verejne"]
+    verejne = "--verejna" in args or "--verejne" in args   # --verejne = starší jméno ve forku
+    args = [a for a in args if a not in ("--verejna", "--verejne")]
+    if any(a.startswith("--") for a in args):   # překlep ve volbě nesmí tiše hledat jinak
+        sys.exit(__doc__.strip())
     if knihovna not in ("nkp", *V7):
         sys.exit("--knihovna je nkp, mzk nebo cdk")
     if args[:1] == ["ocr"]:
@@ -73,7 +76,7 @@ def main():
         sys.exit("počet výsledků musí být číslo")
     if knihovna == "nkp":
         fq = (f' AND root_pid:"{dilo}"' if dilo else "") + (' AND dostupnost:public' if verejne else "")
-        p = {"q": q + " AND fedora.model:page" + fq, "fl": "PID,root_title,root_pid,datum_str,details,dostupnost",
+        p = {"q": f"({q}) AND fedora.model:page" + fq, "fl": "PID,root_title,root_pid,datum_str,details,dostupnost",
              "rows": rows, "wt": "json", "hl": "true", "hl.fl": "text_ocr", "hl.fragsize": "250"}
         d = get(f"{NKP}/search?" + urllib.parse.urlencode(p))
         pole = ("PID", "root_title", "datum_str", "dostupnost")
@@ -97,7 +100,8 @@ def main():
         det = x.get("details")
         det = " ".join(str(v).split("##")[0].strip() for v in det) if isinstance(det, list) else det
         strana = det or (f"str. {x['page.number']}" if x.get("page.number") else "")
-        print("-", x.get(datum), "|", str(x.get(titul))[:60], "|", strana, "|", x[pid], "|", x.get(pristup))
+        print("-", x.get(datum), "|", str(x.get(titul))[:60], "|", strana, "|", x[pid], "|",
+              "public" if x.get(pristup) == "public" else f"NEVEŘEJNÉ ({x.get(pristup)})")
         if h:
             print("   ", h)
 
