@@ -112,5 +112,34 @@ ok(not sdileni.stejne_cteni(r, ["74", "1918-01-17", "Z"], "claude-sonnet-5-5/hig
 ok(not sdileni.stejne_cteni(r, ["74", "1918-01-17", "Z"], "claude-opus-5-5/high 2026-11-16 (Petr)"), "jiný čtenář = druhé čtení")
 ok(not sdileni.stejne_cteni(r, ["75", "1918-01-17", "Z"], "claude-opus-5-5/high 2026-11-11 (Ondra)"), "jiný snímek")
 
+# ---------- zápisy do indexu: text povinný, vynechat, hlavička s text (index od 20. 12. 2026) ----------
+os.makedirs("pracovni/sdileni", exist_ok=True)
+os.environ["SDILENI_MODEL"] = "claude-opus-5-5/high"
+radky = [{"klic": "hotovy", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "300", "typ": "N", "datum": "1755-01-27", "obec": "Choceň",
+          "osoby": "dítě: Alžběta;\notec: Tomáš", "ostatni": "", "jistota": "vysoká", "text": "Die 27 Jan.\n  baptizata est\tAlžběta"},
+         {"klic": "bez_textu", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "301", "typ": "N", "datum": "1755-02-01",
+          "osoby": "dítě: Jan", "jistota": "vysoká", "text": ""},
+         {"klic": "souhrn", "archiv": "vca", "kniha": "1a6d0b5c", "snimek": "302", "typ": "N", "vynechat": "jen souhrn"}]
+with open("pracovni/sdileni/zapisy.jsonl", "w", encoding="utf-8") as f:
+    f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in radky)
+n = sdileni.nastaveni()
+with contextlib.redirect_stdout(io.StringIO()):
+    zap, cetl, _ = sdileni.pripravene_zapisy(n)
+ok([x["klic"] for x in zap] == ["hotovy"], "bez textu se neposílá, vynechaný ne")
+ok(zap[0]["text"] == "Die 27 Jan. | baptizata est Alžběta" and zap[0]["osoby"] == "dítě: Alžběta; otec: Tomáš",
+   "text: konec řádku |, bez tabulátorů a nových řádků: " + repr(zap[0]["text"]))
+ok(n["neposilat"] == ["souhrn"], "vynechaný zápis do neposilat")
+sdileni.odeber_z_navrhu({"hotovy"})
+ok([json.loads(l)["klic"] for l in open("pracovni/sdileni/zapisy.jsonl", encoding="utf-8")] == ["bez_textu"], "v návrhu zbyde nedoplněný")
+d = tempfile.mkdtemp()
+kd = os.path.join(d, "knihy", "vca", "1a6d0b5c")
+os.makedirs(kd)
+open(os.path.join(kd, "precteno.tsv"), "w", encoding="utf-8").write("\t".join(sdileni.HLAVICKA_INDEXU[:-1]) + "\n1\t1750\tN\t\tx\t\tvysoká\tX\t\n")
+zm = sdileni.zapis_do_indexu(d, zap, cetl)
+t = open(os.path.join(kd, "precteno.tsv"), encoding="utf-8").read().splitlines()
+ok(t[0].endswith("\todkaz\ttext") and t[2].split("\t")[-1] == zap[0]["text"] and len(t[2].split("\t")) == 10, "hlavička s text a řádek\n" + "\n".join(t))
+ok(not sdileni.zapis_do_indexu(d, zap, cetl), "totéž čtení podruhé ne")
+ok(any(x.endswith("kniha.yaml") for x in zm) and 'nazev: "1a6d0b5c"' in open(os.path.join(kd, "kniha.yaml"), encoding="utf-8").read(), "kniha.yaml")
+
 print("\n".join(chyby) or "sdileni: vše v pořádku")
 sys.exit(1 if chyby else 0)

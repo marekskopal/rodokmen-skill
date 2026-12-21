@@ -91,15 +91,25 @@ Ve stejné chvíli jako uložení do gitu po větším kroku:
    `datum` (ISO, např. 1817-03-12), `obec` (ves a číslo domu), `osoby` (`dítě: Josef; otec: Matěj Mudra, podruh;
    matka: Magdalena`, u sňatku ženich, nevěsta a jejich rodiče, u úmrtí zemřelý), `ostatni` (kmotři, svědci, kněz,
    věk, příčina smrti, strana) a `jistota` (vysoká / střední / nízká) – **jen z `_orig` a `_shrnuti`**, nejisté místo
-   `[?]`, bez ztotožnění osob a závěrů rodokmenu. Zápisy bez přepisu tam nejsou.
-2. `SDILENI_MODEL=<id modelu>/<effort> python3 -I tools/sdileni.py odeslat` (např. `claude-opus-5-5/high`; index chce
-   vědět, čím se četlo). S přihlášeným `gh` nástroj založí fork, přidá body do mapy a zápisy do indexu (jen nové řádky,
-   kontrolu indexu spustí sám) a otevře dva pull requesty; bez něj pošle totéž jedním požadavkem sběrné schránce
-   Mapy matrik, která PR založí sama (formát a lhůty hlídá i ona).
+   `[?]`, bez ztotožnění osob a závěrů rodokmenu. Zápisy bez přepisu tam nejsou. Dál:
+   - `text`: celé znění zápisu z `_orig` tak, jak ho písař napsal (jeho pravopis, nerozvedené zkratky), bez našich
+     popisků a oddělovačů sloupců (`[Jméno]`, `·`, `|` mezi sloupci), nejisté `[?]`, nečitelné `…`. Konec řádku
+     na snímku je `|` (nový řádek nástroj na `|` převede sám), jinde `|` nepiš. **Proč:** index text vyžaduje u každého
+     zápisu přečteného modelem (bez něj kontrola indexu zápis odmítne) a podle `|` páruje zápis s řádky skenu.
+   - `vynechat` (krátký důvod) u zápisu, který do indexu jako jeden řádek nepatří: souhrn více zápisů, výtah ze
+     soupisu, `_orig` jako překlad nebo převyprávění místo přepisu. Nástroj ho pak už nenabídne.
+   Nedoplněné zápisy (chybí datum, osoby, jistota nebo text) zůstanou v souboru na příště, odejdou jen hotové.
+2. `SDILENI_MODEL=<id modelu>/<effort> python3 -I tools/sdileni.py odeslat` (např. `claude-opus-5-5/high`). Model je
+   ten, který zápis četl ze snímku (u pomocníka jeho model a effort), ne ten, kdo vyplňuje návrh. **Proč:** index podle
+   něj hledá zápisy přečtené slabším modelem k novému čtení. S přihlášeným `gh` nástroj založí fork, přidá body do mapy
+   a zápisy do indexu (jen nové řádky, kontrolu indexu spustí po commitu sám) a otevře dva pull requesty; bez něj pošle
+   totéž sběrné schránce Mapy matrik po dávkách a ta PR založí sama (formát a lhůty hlídá i ona).
 3. Uživateli řekni **jednou větou** výsledek s odkazy („Nasdílel jsem 12 bodů do Mapy matrik a 5 zápisů do indexu
    matrik: …“). Neptej se znovu.
 
-Mapa slučuje datové PR automaticky, index ručně správcem. Co už odešlo, je v `data/sdileni.json` a znovu se neposílá.
+Mapa slučuje datové PR automaticky, index ručně správcem (ověřené přispěvatele schránky sám). Co už odešlo, je
+v `data/sdileni.json` a znovu se neposílá. Kontrola indexu běží u PR i po odeslání. Neprojde-li (v PR červený křížek
+a komentář s chybou), oprav zápisy podle ní a pošli je znovu: `sdileni.py navrh --znovu`, pak `odeslat index`.
 
 ## Podporované archivy
 

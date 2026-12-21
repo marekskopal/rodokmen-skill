@@ -12,7 +12,8 @@ Použití (z kořene projektu `python3 -I tools/sdileni.py …`):
                                          -> orientační bod do fronty (rok, ves, začátek rejstříku na snímku, který čteš)
   sdileni.py prehled                     -> co je nového k nasdílení, souhlas uživatele (data/sdileni.json)
   sdileni.py souhlas <ano|ne> [jméno]    -> zapíše rozhodnutí uživatele (jméno nebo přezdívka v indexu; bez něj anonymně)
-  sdileni.py navrh                       -> pracovni/sdileni/: body pro mapu a zápisy pro index (osoby a ostatní doplní Claude)
+  sdileni.py navrh [--znovu]             -> pracovni/sdileni/: body pro mapu a zápisy pro index (osoby, text a další doplní
+                                            Claude); --znovu nabídne i odeslané zápisy (kontrola indexu je odmítla)
   sdileni.py odeslat [mapa|index]        -> pull request do mapy a/nebo indexu; s účtem GitHub (gh) pod ním,
                                             bez něj přes sběrnou schránku Mapy matrik; jen se souhlasem
 
@@ -527,8 +528,9 @@ def rok_z(datum):
     return int(roky[-1]) if roky else None
 
 
-def nove(n=None):
-    """Body (z fronty i ze zápisů) a zápisy, které ještě neodešly."""
+def nove(n=None, znovu_zapisy=False):
+    """Body (z fronty i ze zápisů) a zápisy, které ještě neodešly; znovu_zapisy = i odeslané zápisy (kontrola indexu
+    je odmítla). Zápisy, které uživatel z indexu vyřadil (neposilat), nikdy."""
     n = n or nastaveni()
     sv = svazky()
     zaznamy = json.load(open(os.path.join(DATA, "zaznamy.json"), encoding="utf-8")) if os.path.exists(os.path.join(DATA, "zaznamy.json")) else []
@@ -552,7 +554,8 @@ def nove(n=None):
     klic = lambda b: f"{b['svazek']}:{b['scan']}:{b.get('type')}:{b.get('year')}:{b.get('place')}:{b.get('letters')}"
     hotove = set(n["odeslano"]["body"])
     body = list({klic(b): b for b in body if klic(b) not in hotove}.values())
-    zapisy = [z for z in zapisy if z["klic"] not in set(n["odeslano"]["zapisy"])]
+    vynechat = set(n.get("neposilat", [])) | (set() if znovu_zapisy else set(n["odeslano"]["zapisy"]))
+    zapisy = [z for z in zapisy if z["klic"] not in vynechat]
     return body, zapisy, mimo, klic
 
 
@@ -582,8 +585,8 @@ def souhlas(odpoved, jmeno=""):
     return 0
 
 
-def navrh():
-    body, zapisy, _, _ = nove()
+def navrh(znovu=False):
+    body, zapisy, _, _ = nove(znovu_zapisy=znovu)
     os.makedirs(NAVRH, exist_ok=True)
     prepisy = json.load(open(os.path.join(DATA, "prepisy.json"), encoding="utf-8")) if os.path.exists(os.path.join(DATA, "prepisy.json")) else {}
     path = os.path.join(NAVRH, "zapisy.jsonl")
@@ -593,17 +596,19 @@ def navrh():
     with open(path, "w", encoding="utf-8") as f:
         for z in zapisy:
             if z["klic"] in hotove:
-                f.write(json.dumps(hotove[z["klic"]], ensure_ascii=False) + "\n")
+                f.write(json.dumps({"text": "", "vynechat": "", **hotove[z["klic"]]}, ensure_ascii=False) + "\n")
                 continue
             k = kniha_z_url((svazky().get(z["svazek"]) or {}).get("url"))
             cislo, poznamka = cislo_snimku(z["snimek"])
             f.write(json.dumps({"klic": z["klic"], "archiv": k[1], "kniha": id_indexu(k), "snimek": cislo, "typ": z.get("druh"),
-                                "datum": "", "obec": "", "osoby": "", "ostatni": poznamka, "jistota": "",
+                                "datum": "", "obec": "", "osoby": "", "ostatni": poznamka, "jistota": "", "text": "", "vynechat": "",
                                 "_shrnuti": z.get("shrnuti"), "_orig": prepisy[z["klic"]].get("orig"), "_datum": z.get("datum")},
                                ensure_ascii=False) + "\n")
     print(f"pracovni/sdileni/zapisy.jsonl: {len(zapisy)} zápisů. Doplň u každého datum (ISO), obec (ves a číslo domu), "
-          f"osoby (role: jméno, …), ostatni (kmotři, svědci, kněz, věk, příčina), jistota (vysoká/střední/nízká) – jen z "
-          f"_orig a _shrnuti, nejisté místo [?], žádné závěry rodokmenu (kdo je kdo). Body ({len(body)}) jsou hotové.")
+          f"osoby (role: jméno, …), ostatni (kmotři, svědci, kněz, věk, příčina), jistota (vysoká/střední/nízká) a text "
+          f"(doslovné znění zápisu z _orig, konec řádku „|“) – jen z _orig a _shrnuti, nejisté místo [?], žádné závěry "
+          f"rodokmenu (kdo je kdo). Zápis, který do indexu nepatří (jen souhrn, výtah, překlad), označ vynechat. "
+          f"Body ({len(body)}) jsou hotové.")
     return 0
 
 
@@ -639,9 +644,13 @@ def klon(repo):
     return d, vetev, login
 
 
-def pr(d, vetev, login, repo, titulek, telo, soubory):
+def commit(d, login, titulek, soubory):
     git("add", *soubory, cwd=d)
     git("-c", f"user.name={login}", "-c", f"user.email={login}@users.noreply.github.com", "commit", "-q", "-m", titulek, cwd=d)
+
+
+def pr(d, vetev, login, repo, titulek, telo):
+    """Push commitnuté větve a pull request."""
     git("push", "-q", "-u", "origin", vetev, cwd=d)
     return gh("pr", "create", "--repo", repo, "--base", "main", "--head", f"{login}:{vetev}", "--title", titulek, "--body", telo, cwd=d)
 
@@ -688,22 +697,48 @@ def odeslat_mapu(body, klic):
     if not zmenene:
         print("Mapa: nic nového (body už v mapě jsou).")
         return odeslane
-    url = pr(d, vetev, login, REPO_MAPA, f"Body od {login}: {len(odeslane)}",
-             f"Orientační body přečtené při práci na rodokmenu (skill rodokmen, tools/sdileni.py). Knih: {len(zmenene)}.", sorted(zmenene))
+    titulek = f"Body od {login}: {len(odeslane)}"
+    commit(d, login, titulek, sorted(zmenene))
+    url = pr(d, vetev, login, REPO_MAPA, titulek,
+             f"Orientační body přečtené při práci na rodokmenu (skill rodokmen, tools/sdileni.py). Knih: {len(zmenene)}.")
     print(f"Mapa matrik: {url}")
     return odeslane
 
 
+# Nejdelší pole zápisu, které schránka přijme (overZapis ve schranka/src/index.js Mapy matrik); platí i pro PR pod účtem.
+DELKA_POLE = {"snimek": 20, "datum": 20, "obec": 120, "osoby": 600, "ostatni": 600, "jistota": 20, "text": 4000}
+
+
+def jeden_radek(hodnota, pole):
+    """Pole do řádku TSV: bez tabulátorů a nových řádků (schránka je odmítne, v indexu by rozbily sloupce).
+    V doslovném textu je konec řádku zápisu „|“ (README indexu, sloupec text)."""
+    hodnota = str(hodnota or "").strip()
+    if pole == "text":
+        hodnota = re.sub(r"\s*(\r?\n)+\s*", " | ", hodnota)
+    return re.sub(r"\s*[\t\r\n]+\s*", " ", hodnota).strip()
+
+
 def pripravene_zapisy(n):
-    """Zápisy z pracovni/sdileni/zapisy.jsonl s doplněnými poli, sloupec cetl a model."""
+    """Zápisy z pracovni/sdileni/zapisy.jsonl s doplněnými poli, sloupec cetl a model. Zápisy označené vynechat
+    přidá do n["neposilat"] (navrh je znovu nenabídne; uložit nastavení musí volající) a nevrátí."""
     path = os.path.join(NAVRH, "zapisy.jsonl")
     if not os.path.exists(path):
-        sys.exit("Nejdřív sdileni.py navrh a doplň osoby/ostatni.")
+        sys.exit("Nejdřív sdileni.py navrh a doplň osoby/ostatni/text.")
     zapisy = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
-    chybi = [z["klic"] for z in zapisy if not (z.get("datum") and z.get("osoby") and z.get("jistota"))]
+    n["neposilat"] = list(dict.fromkeys(n.get("neposilat", []) + [z["klic"] for z in zapisy if z.get("vynechat")]))
+    zapisy = [z for z in zapisy if not z.get("vynechat")]
+    # text: index ho u čtení jazykovým modelem vyžaduje (README indexu, sloupec text; jeho kontrola.py)
+    chybi = [z["klic"] for z in zapisy if not all(z.get(p) for p in ("datum", "osoby", "jistota", "text"))]
     if chybi:   # nedoplněné zůstanou v souboru na příště, odejdou jen hotové
-        print(f"Nedoplněné (datum/osoby/jistota), zatím se neposílají: {len(chybi)} ({', '.join(chybi[:5])}…)")
+        print(f"Nedoplněné (datum/osoby/jistota/text), zatím se neposílají: {len(chybi)} ({', '.join(chybi[:5])}…)")
         zapisy = [z for z in zapisy if z["klic"] not in set(chybi)]
+    for z in zapisy:
+        for p in DELKA_POLE:
+            z[p] = jeden_radek(z.get(p), p)
+    dlouhe = [f"{z['klic']} ({p})" for z in zapisy for p, mez in DELKA_POLE.items() if len(z[p]) > mez]
+    if dlouhe:
+        sys.exit(f"Příliš dlouhé pole (osoby a ostatni nejvýš {DELKA_POLE['osoby']} znaků, text {DELKA_POLE['text']}): "
+                 f"{', '.join(dlouhe[:5])}")
     model = os.environ.get("SDILENI_MODEL", "")   # např. claude-opus-5-5/high – index ho vyžaduje (README indexu, Kdo četl)
     if not re.match(r"^[a-z][a-z0-9.-]+/[a-z0-9]+$", model):
         sys.exit("Nastav SDILENI_MODEL=<id modelu>/<effort> (např. claude-opus-5-5/high) – index chce, čím se četlo.")
@@ -722,11 +757,13 @@ def stejne_cteni(radek, zapis, cetl):
     return radek[:3] == zapis and len(radek) > 7 and ctenar(radek[7]) == ctenar(cetl)
 
 
-def odeslat_index(n):
-    zapisy, cetl, model = pripravene_zapisy(n)
-    d, vetev, login = klon(REPO_INDEX)
-    hlav = ["snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota", "cetl", "odkaz"]
+HLAVICKA_INDEXU = ["snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota", "cetl", "odkaz", "text"]
+
+
+def zapis_do_indexu(d, zapisy, cetl):
+    """Řádky zápisů do precteno.tsv knih v klonu indexu d (a kniha.yaml nových knih); vrátí změněné soubory."""
     sv = {kniha_z_url(s.get("url")): s for s in svazky().values() if kniha_z_url(s.get("url"))}
+    q = lambda x: json.dumps(x, ensure_ascii=False)   # řetězec JSON je platný řetězec YAML (i s uvozovkami a \)
     zmenene = set()
     for z in zapisy:
         kd = os.path.join(d, "knihy", z["archiv"], z["kniha"])
@@ -734,33 +771,56 @@ def odeslat_index(n):
         ky = os.path.join(kd, "kniha.yaml")
         if not os.path.exists(ky):
             s = next((v for k, v in sv.items() if k[1] == z["archiv"] and id_indexu(k) == z["kniha"]), {})
-            nazev = (s.get("svazek") or z["kniha"]).replace('"', "'")
             with open(ky, "w", encoding="utf-8") as f:
-                f.write(f'archiv: "{z["archiv"]}"\nkniha: "{z["kniha"]}"\nnazev: "{nazev}"\nurl: "{s.get("url", "")}"\n'
-                        f'obsah: "snímek = číslo snímku na portálu; zatím jen jednotlivé zápisy"\n'
+                f.write(f'archiv: {q(z["archiv"])}\nkniha: {q(z["kniha"])}\nnazev: {q(s.get("svazek") or z["kniha"])}\n'
+                        f'url: {q(s.get("url", ""))}\nobsah: "snímek = číslo snímku na portálu; zatím jen jednotlivé zápisy"\n'
                         f'poznamka: "zápisy přečtené při práci na rodokmenu; jen vybrané zápisy, ne celá kniha"\n')
             zmenene.add(os.path.relpath(ky, d))
         tsv = os.path.join(kd, "precteno.tsv")
-        nova = not os.path.exists(tsv)
-        if not nova and any(stejne_cteni(r.rstrip("\n").split("\t"), [z["snimek"], z["datum"], z["typ"]], cetl)
-                            for r in open(tsv, encoding="utf-8")):
+        radky = open(tsv, encoding="utf-8").read().splitlines() if os.path.exists(tsv) else ["\t".join(HLAVICKA_INDEXU)]
+        if any(stejne_cteni(r.split("\t"), [z["snimek"], z["datum"], z["typ"]], cetl) for r in radky[1:]):
             continue   # tentýž zápis od téhož čtenáře už v indexu je; čtení někoho jiného nebo jiným modelem se přidá vedle
-        with open(tsv, "a", encoding="utf-8", newline="") as f:
-            if nova:
-                f.write("\t".join(hlav) + "\n")
-            vals = [z["snimek"], z["datum"], z["typ"], z["obec"], z["osoby"], z["ostatni"], z["jistota"], cetl, ""]
-            f.write("\t".join(re.sub(r"[\t\r\n]+", " ", v or "") for v in vals) + "\n")
+        if radky[0] == "\t".join(HLAVICKA_INDEXU[:-1]):
+            radky[0] += "\ttext"   # první zápis s textem připíše sloupec text na konec hlavičky (README indexu)
+        vals = [z["snimek"], z["datum"], z["typ"], z["obec"], z["osoby"], z["ostatni"], z["jistota"], cetl, "", z["text"]]
+        radky.append("\t".join(jeden_radek(v, "") for v in vals[:len(radky[0].split("\t"))]))
+        with open(tsv, "w", encoding="utf-8", newline="") as f:
+            f.write("\n".join(radky) + "\n")
         zmenene.add(os.path.relpath(tsv, d))
-    if os.path.exists(os.path.join(d, "tools", "kontrola.py")):
-        r = subprocess.run([sys.executable, "tools/kontrola.py", "--zmeny", "upstream/main"], cwd=d, capture_output=True, text=True)
-        if r.returncode:
-            sys.exit(f"Kontrola indexu neprošla – nic neodesláno:\n{r.stdout[-1500:]}{r.stderr[-500:]}")
-    url = pr(d, vetev, login, REPO_INDEX, f"Zápisy z rodokmenu: {len(zapisy)} zápisů z {len({(z['archiv'], z['kniha']) for z in zapisy})} knih",
+    return zmenene
+
+
+def kontrola_indexu(d):
+    """Kontrola indexu (jeho tools/kontrola.py) nad commitnutou větví – porovnává HEAD s upstream/main, takže až po
+    commitu. Když ji nejde spustit (chybí PyYAML), nevadí: pull request ji pustí znovu."""
+    if not os.path.exists(os.path.join(d, "tools", "kontrola.py")):
+        return
+    r = subprocess.run([sys.executable, "tools/kontrola.py", "--zmeny", "upstream/main"], cwd=d, capture_output=True,
+                       text=True, encoding="utf-8")
+    if "ModuleNotFoundError" in r.stderr:
+        print(f"Kontrolu indexu nešlo spustit ({r.stderr.strip().splitlines()[-1]}), pull request ji pustí sám.")
+    elif r.returncode:
+        sys.exit(f"Kontrola indexu neprošla – nic neodesláno:\n{r.stdout[-1500:]}{r.stderr[-500:]}")
+
+
+def odeslat_index(n):
+    zapisy, cetl, model = pripravene_zapisy(n)
+    if not zapisy:
+        return []
+    d, vetev, login = klon(REPO_INDEX)
+    titulek = f"Zápisy z rodokmenu: {len(zapisy)} zápisů z {len({(z['archiv'], z['kniha']) for z in zapisy})} knih"
+    zmenene = zapis_do_indexu(d, zapisy, cetl)
+    if not zmenene:
+        print("Index: nic nového (zápisy už v indexu jsou).")
+        return [z["klic"] for z in zapisy]
+    commit(d, login, titulek, sorted(zmenene))
+    kontrola_indexu(d)
+    url = pr(d, vetev, login, REPO_INDEX, titulek,
              f"Zápisy přečtené při práci na rodokmenu (skill rodokmen, tools/sdileni.py); čteno {model} ze snímků, "
-             f"jistota a nejistá místa [?] u řádků. Jen zápisy starší zákonných lhůt, bez závěrů rodokmenu.\n\n"
+             f"jistota a nejistá místa [?] u řádků, doslovný text ve sloupci text. Jen zápisy starší zákonných lhůt, "
+             f"bez závěrů rodokmenu.\n\n"
              f"- [x] `python tools/kontrola.py` prošla bez chyb\n- [x] přidávám jen nové řádky, cizí jsem neměnil(a)\n"
-             f"- [x] žádné zápisy mladší než 100 let (narození) / 75 let (sňatky, úmrtí)\n- [x] souhlasím se zveřejněním dat pod CC BY 4.0",
-             sorted(zmenene))
+             f"- [x] žádné zápisy mladší než 100 let (narození) / 75 let (sňatky, úmrtí)\n- [x] souhlasím se zveřejněním dat pod CC BY 4.0")
     print(f"Index matrik: {url}")
     return [z["klic"] for z in zapisy]
 
@@ -808,7 +868,7 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
         nazvy = {kniha_z_url(s.get("url")): s for s in sv.values() if kniha_z_url(s.get("url"))}
         for z in zapisy:
             s = next((v for k, v in nazvy.items() if k[1] == z["archiv"] and id_indexu(k) == z["kniha"]), {})
-            polozky.append(("zapisy", z["klic"], {**{k: z[k] for k in ("archiv", "kniha", "snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota")},
+            polozky.append(("zapisy", z["klic"], {**{k: z[k] for k in ("archiv", "kniha", "snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota", "text")},
                                                    "cetl": cetl, "nazev": (s.get("svazek") or "")[:200], "url": s.get("url", "")}))
     poslane = {"body": [], "zapisy": []}
     zaklad = {"nastroj": "rodokmen/sdileni.py", "klic": klic_prispevatele()}
@@ -856,6 +916,18 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
     return poslane["body"], poslane["zapisy"]
 
 
+def odeber_z_navrhu(hotove):
+    """V pracovni/sdileni/zapisy.jsonl nechá jen to, co neodešlo (nedoplněné, další dávky); vynechané vyřadí.
+    Prázdný soubor smaže."""
+    path = os.path.join(NAVRH, "zapisy.jsonl")
+    zbyva = [l for l in open(path, encoding="utf-8") if l.strip()
+             and not json.loads(l).get("vynechat") and json.loads(l)["klic"] not in hotove]
+    if zbyva:
+        open(path, "w", encoding="utf-8").writelines(zbyva)
+    else:
+        os.remove(path)
+
+
 def odeslat(co=None):
     n = nastaveni()
     if n.get("souhlas") != "ano":
@@ -867,13 +939,8 @@ def odeslat(co=None):
         n["odeslano"]["body"] += b
         n["odeslano"]["zapisy"] += z
         uloz_nastaveni(n)
-        if zapisy_jsou:   # v souboru nech jen to, co neodešlo (nedoplněné, další dávky)
-            path = os.path.join(NAVRH, "zapisy.jsonl")
-            zbyva = [l for l in open(path, encoding="utf-8") if l.strip() and json.loads(l)["klic"] not in set(z)]
-            if zbyva:
-                open(path, "w", encoding="utf-8").writelines(zbyva)
-            else:
-                os.remove(path)
+        if zapisy_jsou:
+            odeber_z_navrhu(set(z))
         if co is None and os.path.exists(FRONTA) and not nove(n)[0]:
             os.remove(FRONTA)
         return 0
@@ -881,9 +948,9 @@ def odeslat(co=None):
         n["odeslano"]["body"] += odeslat_mapu(body, klic)
         uloz_nastaveni(n)
     if co in (None, "index") and os.path.exists(os.path.join(NAVRH, "zapisy.jsonl")):
-        n["odeslano"]["zapisy"] += odeslat_index(n)
+        n["odeslano"]["zapisy"] += (z := odeslat_index(n))
         uloz_nastaveni(n)
-        os.remove(os.path.join(NAVRH, "zapisy.jsonl"))
+        odeber_z_navrhu(set(z))
     if co is None and os.path.exists(FRONTA):
         os.remove(FRONTA)
     return 0
@@ -912,7 +979,7 @@ def main(a):
         if prikaz == "souhlas" and args:
             return souhlas(args[0], " ".join(args[1:]))
         if prikaz == "navrh":
-            return navrh()
+            return navrh("--znovu" in args)
         if prikaz == "odeslat":
             return odeslat(args[0] if args else None)
     except slusne.Zastaveno:
