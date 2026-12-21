@@ -152,6 +152,15 @@ zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_
   v prohlížeči a ten to přes obyčejné http (mimo localhost) nedovolí – přihlášení by nefungovalo.
 - CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
 
+## Alternativa: rodokmen-web (soukromý web na PHP / Dockeru)
+[marekskopal/rodokmen-web](https://github.com/marekskopal/rodokmen-web) je samostatný open-source web pro data z tohoto
+skillu – pro ty, kdo chtějí web hostovat sami (PHP server nebo Docker) a mít vše za heslem včetně snímků a fotek.
+Data se nahrávají jedním příkazem bez nové stavby webu (`rodokmen-sync`: export `tools/export_web.py` + nahrání jen
+změněných souborů). Navíc má mj. průzkumník předků, plakát předků k tisku (i PDF pro tiskárnu), statistiky, výročí,
+novinky, sdílení odkazem pro příbuzné bez hesla a export GEDCOM. Příběhy dalších rodů (`data/pribehy/`) čte ve stejném
+formátu. Instalace a nastavení v jeho README; `rodokmen-web.env` (cíl a token) patří do `.gitignore` projektu.
+Nabídni ho jen uživateli, který chce vlastní server – pro většinu stačí web ze skillu na Cloudflare.
+
 ## Úpravy vzhledu
 Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.
 Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj jen na přání uživatele

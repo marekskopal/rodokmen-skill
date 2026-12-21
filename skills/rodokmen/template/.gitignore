@@ -21,3 +21,6 @@ web/netlify/edge-functions/
 web/cloudflare/worker.js
 web/wrangler.jsonc
 web/.wrangler/
+
+# nastavení rodokmen-sync z rodokmen-web (cíl a token pro nahrání dat) – nikdy do gitu
+rodokmen-web.env

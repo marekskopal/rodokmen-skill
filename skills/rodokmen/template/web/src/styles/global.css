@@ -206,3 +206,10 @@ main.full { max-width: none; padding: 0; }
 .card-link::after { content: '→'; position: absolute; top: 0.7rem; right: 0.9rem; font-size: 1.15rem; color: var(--accent); opacity: 0.55; transition: opacity 0.15s, transform 0.15s; }
 .card-link:hover::after { opacity: 1; transform: translateX(3px); }
 .card-link h3 { padding-right: 1.4rem; }
+
+/* portrét osoby (dokumenty.json: „portret“ v názvu obrázku nebo "portret": true, jedna osoba) */
+.person-head { display: flex; gap: 1.2rem; align-items: center; }
+.person-head .portrait img { width: 120px; height: 150px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.pedigree .box .avatar { float: left; width: 30px; height: 36px; object-fit: cover; border-radius: 4px; margin-right: 0.45rem; }
+.side-photo { float: right; width: 72px; height: 90px; object-fit: cover; border-radius: 6px; margin: 0 0 0.4rem 0.6rem; }
+@media (max-width: 640px) { .person-head .portrait img { width: 84px; height: 105px; } }

@@ -28,12 +28,21 @@ const sibLabel = (s) => `${s.name}${s.rel === 'nevlastní sourozenec' ? ' (nevla
   <div class="crumbs">
     {path.map((s, i) => <>{i > 0 && <span>→</span>}{s === p.slug ? <span>{people[s].name}</span> : <a href={href.person(s)}>{people[s].name.split(' ')[0]} {people[s].years}</a>}</>)}
   </div>
+  <div class={p.portrait ? 'person-head' : undefined}>
+  {p.portrait && (
+    <a class="portrait" href={`/zdroje/${p.portrait.img}.jpg`} target="_blank" rel="noopener">
+      <img src={`/img/${p.portrait.img}.jpg`} alt={p.portrait.caption || `Portrét: ${p.name}`} />
+    </a>
+  )}
+  <div>
   <h1>{p.name}</h1>
   <div class="chips">
     {p.years && <span class="chip">{p.years}</span>}
     <span class="chip">{p.rel}</span>
     {line && <a class="chip" href={href.line(line.slug)}><span class="dot" style={`background:${line.color}`}></span>rod {line.name}</a>}
     <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>
+  </div>
+  </div>
   </div>
 
   {p.also.length > 0 && (
@@ -67,7 +76,7 @@ const sibLabel = (s) => `${s.name}${s.rel === 'nevlastní sourozenec' ? ' (nevla
       <h2>Příbuzní mimo přímou linii</h2>
       <div class="grid2">
         {p.side.map((s) => (
-          <div class="card"><h3>{s.name}</h3><p class="small">{s.text}</p>
+          <div class="card">{s.img && <a href={`/img/${s.img}.jpg`} target="_blank" rel="noopener"><img class="side-photo" src={`/img/${s.img}.jpg`} alt={s.name} loading="lazy" /></a>}<h3>{s.name}</h3><p class="small">{s.text}</p>
             {s.records.length > 0 && <p class="small">Zápisy: {s.records.filter((r) => records[r]).map((r, i) => <>{i > 0 && ' · '}<a href={href.record(r)}>{records[r].date}</a></>)}</p>}
           </div>
         ))}

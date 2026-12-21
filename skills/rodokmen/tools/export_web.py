@@ -84,6 +84,13 @@ def front_matter(md):
     return out
 
 
+def is_portrait(d):
+    """Portrét = dokument s „portret“ v názvu obrázku (bez diakritiky, jako ged_export.py) nebo s "portret": true;
+    patří osobě jen tehdy, když má právě jednu osobu."""
+    name = unicodedata.normalize("NFD", os.path.basename(d.get("img", "")))
+    return bool(d.get("portret")) or "portret" in "".join(c for c in name if not unicodedata.combining(c)).casefold()
+
+
 def slugify(text):
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
@@ -296,6 +303,10 @@ def main():
         sys.exit("CHYBA: v data/web.json není odpověď na přihlašovací otázku – web by byl otevřený komukoli.\n"
                  "Nastavte prihlaseni.odpoved, nebo (jen když to opravdu chcete) prihlaseni.otevreny: true.")
     docs_cfg = jload("dokumenty.json", [])
+    portraits = {}   # Kekulé → dokument s portrétem (první vyhrává; víc portrétů hlásí kontrola.py)
+    for d in docs_cfg:
+        if is_portrait(d) and len(d.get("osoby", [])) == 1 and os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg")):
+            portraits.setdefault(d["osoby"][0], d)
     recs = {r["key"]: r for r in record_rows()}
 
     slugs, used = {}, set()
@@ -341,8 +352,12 @@ def main():
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
             side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs],
-                       rel=s.get("rel", ""), y=str(s.get("y", "")), unsure=bool(s.get("nejisty"))) for s in SIDE if s["k"] == k],
-            docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
+                       rel=s.get("rel", ""), y=str(s.get("y", "")), unsure=bool(s.get("nejisty")),
+                       img=s["foto"] if s.get("foto") and os.path.exists(os.path.join(VYREZY, s["foto"] + ".jpg")) else None)
+                  for s in SIDE if s["k"] == k],
+            portrait=dict(img=portraits[k]["img"], caption=portraits[k].get("popis", "")) if k in portraits else None,
+            docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg
+                  if k in d.get("osoby", []) and d is not portraits.get(k)],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
         )
@@ -503,6 +518,7 @@ def main():
     zv = os.path.join(DATA, "zvyrazneni.json")
     hl_mtime = os.path.getmtime(zv) if os.path.exists(zv) else 0
     img_keys = list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else [])
+    img_keys += [s["foto"] for s in SIDE if s.get("foto") and s["foto"] not in img_keys]   # fotky bočních příbuzných
     progress = os.environ.get("RODOKMEN_PROGRESS") == "1"   # pro site/bin/build-data.sh: „@progress hotovo celkem“ na stderr
     done = 0
     for sub, src_dir in (("img", VYREZY), ("zdroje", ZDROJE)):

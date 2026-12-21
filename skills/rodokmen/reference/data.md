@@ -99,6 +99,10 @@ jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]` – `popis` je na webu
 vidět jako popisek, vyplň ho (stejně jako `t` u bočních příbuzných).
 Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vyrezy/` i `zdroje/`).
+**Portrét osoby:** dokument s „portret“ v názvu obrázku (`portret_jan_novak`) nebo s `"portret": true` a **právě jednou**
+osobou – web ho ukáže nahoře na kartě osoby a v rodokmenu (stromu), GEDCOM jako hlavní fotku. Na portrét vyřízni jen
+obličej a ramena (na výšku). Fotka **bočního příbuzného** (sourozence): v `SIDE` pole `foto="foto_marie_novakova"`
+(obrázek ve `vyrezy/`, uložený přes `vyrez.py`) – ukáže se u jeho karty.
 
 ## `web.json` – nastavení webu
 Viz `web.md`.

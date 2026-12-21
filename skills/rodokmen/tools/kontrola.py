@@ -103,6 +103,20 @@ def main():
         if isinstance(d, dict) and d.get("img") and not os.path.exists(os.path.join(ROOT, "vyrezy", d["img"] + ".jpg")):
             warn.append(f"dokument {d.get('img')}: chybí vyrezy/{d['img']}.jpg – na webu se nezobrazí "
                         "(originál z dokumenty/ zmenši do vyrezy/, reference/data.md)")
+    portrety = {}
+    for d in jload("dokumenty.json", []):
+        nazev = unicodedata.normalize("NFD", str(d.get("img", "")) if isinstance(d, dict) else "")
+        if isinstance(d, dict) and (d.get("portret") or "portret" in "".join(c for c in nazev if not unicodedata.combining(c)).casefold()):
+            if len(d.get("osoby", [])) != 1:
+                warn.append(f"portrét {d.get('img')} má mít právě jednu osobu (osoby: [číslo]) – jinak se jako portrét neukáže")
+            else:
+                portrety.setdefault(d["osoby"][0], []).append(d.get("img"))
+    for k, imgs in portrety.items():
+        if len(imgs) > 1:
+            warn.append(f"osoba {k} má víc portrétů ({', '.join(imgs)}) – web i GEDCOM vezmou první")
+    for s in SIDE:
+        if s.get("foto") and not os.path.exists(os.path.join(ROOT, "vyrezy", s["foto"] + ".jpg")):
+            warn.append(f"boční příbuzný '{s.get('n')}': chybí vyrezy/{s['foto']}.jpg (foto) – na webu se nezobrazí")
     for i, x in enumerate(ns.get("ISSUES", [])):
         if not (isinstance(x, str) or (isinstance(x, (tuple, list)) and len(x) == 2
                                        and all(isinstance(y, str) for y in x))):

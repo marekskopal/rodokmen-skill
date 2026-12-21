@@ -831,7 +831,7 @@ class Export:
             if not self.living and any(self.info[c]["protected"] for c in persons):
                 self.stats["docs_skipped"] += 1
                 continue
-            if is_portrait(key):
+            if is_portrait(key) or d.get("portret"):
                 if len(persons) != 1:
                     self.warn.append(f"portrét {key} musí mít právě jednu osobu – vynechán")
                     continue
