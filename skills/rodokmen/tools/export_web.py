@@ -140,9 +140,8 @@ def relation_warnings(text, P, where):
         if re.search(r"\w(?:in|ův|ova|ovy|ovu|iny|inu|ina)\s+$", text[:m.start()]):
             continue
         pra, base, first, last = len(m.group(1)) // 3, m.group(2).lower(), m.group(3), m.group(4) or ""
-        hits = [k for k, n in named if same_name(first, n[0])]
-        full = [k for k, n in named if k in hits and same_name(last, n[-1])]
-        hits = full or hits
+        # jen shoda jména i příjmení – samotné křestní jméno („babička Františka“) bývá babička jiné osoby z textu
+        hits = [k for k, n in named if same_name(first, n[0]) and last and same_name(last, n[-1])]
         if hits and not any(gen(k) - 2 == pra and (k % 2 == 0) == base.startswith("děd") for k in hits):
             out.append(f"„{m.group(0)}“ v {where} – z pohledu výchozí osoby ({P[1]['n']}) je to "
                        + " / ".join(f"{relation(k)} {P[k]['n']}" for k in hits[:4]))
