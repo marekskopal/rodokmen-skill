@@ -16,6 +16,11 @@ nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skr
     Přidá klíč(e) do seznamu `r` v data/osoby.py: osoba = Kekulého číslo (P), nebo část jména bočního příbuzného
     (SIDE, musí sedět na jediného). Zbytek souboru zůstane doslova, klíč musí být v zaznamy.json.
 
+  zapis.py smaz <soubor> <klíč> [--vse]
+    Smaže jednu položku (soubor jako výše), zbytek souboru zůstane doslova. U zápisu (zaznamy) vypíše, kde se na něj
+    ještě odkazuje (osoby.py, prepisy, zvyrazneni, hypotézy) a jeho výřezy ke smazání (git rm). --vse u zápisu smaže
+    i jeho přepis a zvýraznění; odkazy v data/osoby.py odeber ručně (kontrola.py je hlásí jako chybu).
+
   zapis.py ged <číslo osoby> <@I…@> [<uid>]
     Vazba osoby na původní strom (GEDCOM z MyHeritage…): nastaví v data/osoby.py pole ged (a uid = _UID).
     Hromadně pro celý strom: ged_import.py <strom.ged> "Výchozí osoba" --ged-id --zapsat.
@@ -34,19 +39,20 @@ WS = re.compile(r"\s*")
 
 
 def polozky(text):
-    """Položky nejvyšší úrovně: [(klíč nebo None, začátek hodnoty, konec hodnoty)] – pozice v původním textu."""
+    """Položky nejvyšší úrovně: [(klíč nebo None, začátek hodnoty, konec hodnoty, začátek položky i s klíčem)]
+    – pozice v původním textu."""
     dec, i = json.JSONDecoder(), WS.match(text).end()
     otevreni, i, out = text[i], i + 1, []
     while True:
         i = WS.match(text, i).end()
         if text[i] in "]}":
             return out
-        klic = None
+        klic, zacatek = None, i
         if otevreni == "{":
             klic, i = dec.raw_decode(text, i)
             i = WS.match(text, WS.match(text, i).end() + 1).end()   # za dvojtečku
         _, j = dec.raw_decode(text, i)
-        out.append((klic, i, j))
+        out.append((klic, i, j, zacatek))
         i = WS.match(text, j).end()
         if text[i] == ",":
             i += 1
@@ -234,7 +240,78 @@ def nastav(k, pole):
     print(f"data/osoby.py: osoba {k} ({stare.get('n')}) – " + ", ".join(f"{a}={b}" for a, b in zmeny.items()))
 
 
+def smaz_polozku(nazev, klic):
+    """Odebere položku z data/<nazev>.json; vrátí True, když tam byla."""
+    path = os.path.join(ROOT, "data", nazev + ".json")
+    if not os.path.exists(path):
+        return False
+    text = open(path, encoding="utf-8-sig").read()
+    try:
+        data = json.loads(text) if text.strip() else None
+    except ValueError as e:
+        sys.exit(f"data/{nazev}.json nejde přečíst ({e}) – oprav ho nejdřív (git diff ukáže poslední změnu).")
+    if not data:
+        return False
+    seznam = nazev in SEZNAMY
+    poz = polozky(text)
+    if seznam:
+        idx = next((n for n, x in enumerate(data) if isinstance(x, dict) and x.get(SEZNAMY[nazev]) == klic), None)
+    else:
+        idx = next((n for n, (k, *_) in enumerate(poz) if k == klic), None)
+    if idx is None:
+        return False
+    _, s, e, z = poz[idx]
+    if len(poz) == 1:   # jediná položka: zůstane prázdný seznam / slovník
+        text = ("[]" if seznam else "{}") + "\n"
+    elif idx == 0:      # první: až po začátek druhé (i s čárkou a koncem řádku)
+        text = text[:z] + text[poz[1][3]:]
+    else:               # jinak od konce předchozí (čárka, konec řádku a položka)
+        text = text[:poz[idx - 1][2]] + text[e:]
+    po = json.loads(text)   # pojistka: platný JSON a ubyla právě ta jedna položka
+    ocekavane = [x for n, x in enumerate(data) if n != idx] if seznam else {k: v for k, v in data.items() if k != klic}
+    if po != ocekavane:
+        sys.exit(f"data/{nazev}.json: smazání „{klic}“ by změnilo i jiné položky – nic jsem nezměnil, uprav ručně.")
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    return True
+
+
+def smaz(nazev, klic, vse):
+    if not smaz_polozku(nazev, klic):
+        sys.exit(f"data/{nazev}.json: „{klic}“ tam není – nic jsem nezměnil.")
+    print(f"data/{nazev}.json: smazáno „{klic}“")
+    if nazev != "zaznamy":
+        return
+    for dalsi in ("prepisy", "zvyrazneni"):
+        if vse:
+            if smaz_polozku(dalsi, klic):
+                print(f"data/{dalsi}.json: smazáno „{klic}“")
+        else:
+            p = os.path.join(ROOT, "data", dalsi + ".json")
+            if os.path.exists(p) and klic in (json.load(open(p, encoding="utf-8-sig")) or {}):
+                print(f"POZOR: data/{dalsi}.json má položku „{klic}“ – smaž ji (zapis.py smaz {dalsi} {klic}, nebo znovu s --vse)")
+    try:
+        ns = nacti_osoby(open(os.path.join(ROOT, "data", "osoby.py"), "rb").read())
+    except Exception:   # noqa: BLE001 – osoby.py nejde načíst: odkazy nevypíšu, kontrola.py to ohlásí
+        ns = {}
+    kde = [f"osoba {k} ({p.get('n')})" for k, p in (ns.get("P") or {}).items() if klic in (p.get("r") or [])]
+    kde += [f"boční příbuzný {s.get('n')}" for s in ns.get("SIDE") or [] if klic in (s.get("r") or [])]
+    kde += [f"hypotéza „{h.get('nadpis')}“" for h in ns.get("HYPOTEZY") or [] if isinstance(h, dict) and klic in (h.get("zaznamy") or [])]
+    if kde:
+        print(f"POZOR: na zápis odkazuje v data/osoby.py: {'; '.join(kde)} – odeber klíč ručně z r / zaznamy")
+    obr = [os.path.join(d, klic + ".jpg") for d in ("vyrezy", "zdroje") if os.path.exists(os.path.join(ROOT, d, klic + ".jpg"))]
+    if obr:
+        print(f"Výřezy zápisu: git rm {' '.join(obr)}")
+
+
 def main():
+    if sys.argv[1:2] == ["smaz"]:
+        args = [a for a in sys.argv[2:] if a != "--vse"]
+        if len(args) != 2 or args[0] not in {*SEZNAMY, *SLOVNIKY}:
+            sys.exit("Použití: zapis.py smaz <zaznamy|svazky|prepisy|zvyrazneni|mista|dokumenty> <klíč> [--vse]")
+        return smaz(args[0], args[1], "--vse" in sys.argv)
     if sys.argv[1:2] == ["ged"]:
         if len(sys.argv) not in (4, 5) or not re.fullmatch(r"\d+", sys.argv[2]) \
                 or not re.fullmatch(r"@[^@\s]+@", sys.argv[3]):
@@ -273,7 +350,7 @@ def main():
     if seznam:
         idx = next((n for n, x in enumerate(data) if isinstance(x, dict) and x.get(SEZNAMY[nazev]) == klic), None)
     else:
-        idx = next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
+        idx = next((n for n, (k, *_) in enumerate(poz) if k == klic), None)
     stare = None if idx is None else (data[idx] if seznam else data[klic])
     nove = {**stare, **obj} if sloucit and isinstance(stare, dict) else obj
     ztracena = sorted(set(stare) - set(nove)) if isinstance(stare, dict) and not prepsat else []
@@ -283,10 +360,10 @@ def main():
     if not poz:   # prázdný nebo nový soubor
         text = json.dumps([nove] if seznam else {klic: nove}, ensure_ascii=False, indent=1) + "\n"
     elif idx is not None:   # nahradit jen text té jedné položky, zbytek souboru zůstane doslova
-        _, s, e = poz[idx]
+        _, s, e, _ = poz[idx]
         text = text[:s] + jako(text, s, e, nove) + text[e:]
     else:   # přidat za poslední položku ve stejném stylu
-        _, s, e = poz[-1]
+        _, s, e, _ = poz[-1]
         radek = text[text.rfind("\n", 0, s) + 1:s]
         odsazeni = radek[:len(radek) - len(radek.lstrip())]
         text = (text[:e] + ",\n" + odsazeni + ("" if seznam else json.dumps(klic, ensure_ascii=False) + ": ")
