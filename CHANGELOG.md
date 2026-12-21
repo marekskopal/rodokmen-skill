@@ -6,6 +6,21 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.3-ms.4 – 21. 12. 2026
+
+**Nové**
+- **Portrét osoby na webu:** dokument s „portret“ v názvu obrázku (nebo `"portret": true`) a jednou osobou se ukáže
+  nahoře na kartě osoby a ve stromu předků (v GEDCOM jako hlavní fotka, nově i s příznakem).
+- **Fotky sourozenců a dalších příbuzných:** v `SIDE` pole `foto` – fotka u jejich karty.
+- **Výročí na úvodní stránce:** kulatá výročí (50, 100, 150 … let) narození, sňatků a úmrtí předků v aktuálním
+  měsíci; počítá je prohlížeč, takže se mění i bez nového nasazení.
+- Strom předků označí předka, který je v rodokmenu vícekrát („2×“).
+- `kontrola.py` hlídá portrét s víc osobami, víc portrétů jedné osoby a chybějící fotku u `SIDE`.
+
+**Návody**
+- rodokmen-web (soukromý web na PHP / Dockeru s nahráváním dat jedním příkazem) jako alternativa k webu ze skillu;
+  `rodokmen-web.env` v `.gitignore` nových projektů.
+
 ## 0.12.3-ms.3 – 21. 12. 2026
 
 **Nové**
